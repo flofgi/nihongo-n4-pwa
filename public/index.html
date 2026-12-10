@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nihongo N4 Master — Kanji & Vocabulaire</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#e11d48" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --primary-soft: #fff1f2;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --jp-font: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .jp { font-family: var(--jp-font); }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand-badge {
+      background: var(--primary); color: #fff; width: 34px; height: 34px;
+      border-radius: 10px; display: grid; place-items: center; font-family: var(--jp-font); font-size: 1.2rem;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .status-pill.offline .status-dot { background: var(--amber); }
+    .layout { display: flex; flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; }
+    nav.sidebar {
+      width: 230px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+      border: none; background: transparent; border-radius: 10px;
+      color: var(--text-muted); font-weight: 600; font-size: 0.92rem;
+      cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-badge {
+      margin-left: auto; background: var(--primary); color: #fff;
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+    }
+    main { flex: 1; padding: 24px; padding-bottom: 90px; max-width: 100%; overflow-x: hidden; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 12px; }
+    .card h3 { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 2rem; font-weight: 800; margin-top: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .tag {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .tag-kanji { background: var(--primary-soft); color: var(--primary); }
+    .tag-vocab { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-warn { background: var(--amber-soft); color: var(--amber); }
+    .tag-ok { background: var(--emerald-soft); color: var(--emerald); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: var(--surface); color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+    .quiz-box { max-width: 640px; margin: 0 auto; text-align: center; }
+    .quiz-prompt { font-size: 3.2rem; font-weight: 800; margin: 18px 0; font-family: var(--jp-font); }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .option-btn {
+      padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+      background: var(--surface); font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .option-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .option-btn.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .option-btn.wrong { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .srs-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 20px; }
+    .srs-btn { padding: 10px 6px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.85rem; }
+    .canvas-wrap {
+      position: relative; width: 280px; height: 280px; margin: 14px auto;
+      border: 2px solid var(--border); border-radius: 16px; background: #fff;
+      touch-action: none; overflow: hidden;
+    }
+    .canvas-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+    .progress-bar { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--emerald); transition: width 0.3s; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--text-muted); font-weight: 600; }
+    .hidden { display: none !important; }
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      nav.sidebar {
+        position: fixed; bottom: 0; left: 0; right: 0; width: 100%;
+        flex-direction: row; justify-content: space-around; padding: 6px 4px;
+        border-right: none; border-top: 1px solid var(--border); z-index: 40;
+      }
+      .nav-btn { flex-direction: column; gap: 2px; padding: 6px; font-size: 0.7rem; align-items: center; }
+      .nav-badge { display: none; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">漢</div>
+      <span>Nihongo N4 Master</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="outbox-indicator" style="font-size:0.8rem; color:var(--text-muted);"></span>
+      <button id="net-status" class="status-pill" onclick="triggerSync()" title="Cliquer pour synchroniser">
+        <span class="status-dot"></span>
+        <span id="net-label">En ligne</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="main-nav">
+      <button class="nav-btn active" data-tab="home">🏠 <span>Accueil</span></button>
+      <button class="nav-btn" data-tab="learn">🌱 <span>Apprentissage</span> <span class="nav-badge" id="badge-new">0</span></button>
+      <button class="nav-btn" data-tab="review">🧠 <span>Révisions</span> <span class="nav-badge" id="badge-due">0</span></button>
+      <button class="nav-btn" data-tab="write">✍️ <span>Écriture</span></button>
+      <button class="nav-btn" data-tab="library">📚 <span>Bibliothèque</span></button>
+      <button class="nav-btn" data-tab="stats">📊 <span>Statistiques</span></button>
+      <button class="nav-btn" data-tab="settings">⚙️ <span>Paramètres</span></button>
+    </nav>
+
+    <main id="app-content"></main>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DONNÉES INITIALES EXTRAITES DE N4文法
+    // ==========================================
+    const INITIAL_ITEMS = [
+      // Kanji (extraits directement des diapositives N4文法)
+      { id: "k_01", type: "kanji", char: "宿", readings: ["しゅく"], meaning: "devoirs (dans 宿題)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: true },
+      { id: "k_02", type: "kanji", char: "題", readings: ["だい"], meaning: "devoirs (dans 宿題)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: true },
+      { id: "k_03", type: "kanji", char: "終", readings: ["お"], meaning: "finir (dans 終わらない)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: false },
+      { id: "k_04", type: "kanji", char: "読", readings: ["よ"], meaning: "lire (dans 読みます)", example: "読みます / 読まない", slide: 7, needsVerification: false },
+      { id: "k_05", type: "kanji", char: "行", readings: ["い"], meaning: "aller (dans 行きます)", example: "行きます / 行かない", slide: 7, needsVerification: false },
+      { id: "k_06", type: "kanji", char: "買", readings: [], meaning: "acheter (dans 買います)", example: "買います / 買わない", slide: 7, needsVerification: true },
+      { id: "k_07", type: "kanji", char: "食", readings: ["た"], meaning: "manger (dans 食べます)", example: "食べます / 食べない", slide: 8, needsVerification: false },
+      { id: "k_08", type: "kanji", char: "着", readings: ["き"], meaning: "porter / arriver", example: "着ます / 渋谷に着いた", slide: 8, needsVerification: true },
+      { id: "k_09", type: "kanji", char: "見", readings: [], meaning: "voir (dans 見ます)", example: "見ます / 見ない", slide: 8, needsVerification: true },
+      { id: "k_10", type: "kanji", char: "来", readings: ["き", "こ"], meaning: "venir (dans 来ます・来ない)", example: "来ます / 来ない", slide: 9, needsVerification: false },
+      { id: "k_11", type: "kanji", char: "待", readings: [], meaning: "attendre (dans 待ちます)", example: "待ちます / 待たない", slide: 10, needsVerification: true },
+      { id: "k_12", type: "kanji", char: "成", readings: ["せい"], meaning: "réussir (dans 成功)", example: "ダイエットがなかなか成功しない", slide: 14, needsVerification: true },
+      { id: "k_13", type: "kanji", char: "功", readings: ["こう"], meaning: "réussir (dans 成功)", example: "ダイエットがなかなか成功しない", slide: 14, needsVerification: true },
+      { id: "k_14", type: "kanji", char: "火", readings: ["ひ"], meaning: "feu", example: "ひがなかなかつかない", slide: 14, needsVerification: false },
+      { id: "k_15", type: "kanji", char: "起", readings: ["お"], meaning: "se lever (dans 起きます)", example: "こどもがなかなかおきない", slide: 14, needsVerification: false },
+      { id: "k_16", type: "kanji", char: "母", readings: ["はは"], meaning: "mère", example: "母からなかなかでんわが来ない", slide: 14, needsVerification: false },
+      { id: "k_17", type: "kanji", char: "忙", readings: ["いそが"], meaning: "occupé (dans 忙しい)", example: "わたしは忙しくて、なかなかりょこうできません", slide: 15, needsVerification: false },
+      { id: "k_18", type: "kanji", char: "眠", readings: ["ねむ"], meaning: "somnolent / avoir sommeil", example: "終わらないし、眠い", slide: 17, needsVerification: false },
+      { id: "k_19", type: "kanji", char: "早", readings: ["はや"], meaning: "tôt (dans 早く)", example: "はやく起きなさい", slide: 25, needsVerification: false },
+      { id: "k_20", type: "kanji", char: "野", readings: ["や"], meaning: "légumes (dans 野菜)", example: "野菜をたべなさい", slide: 25, needsVerification: true },
+      { id: "k_21", type: "kanji", char: "菜", readings: ["さい"], meaning: "légumes (dans 野菜)", example: "野菜をたべなさい", slide: 25, needsVerification: true },
+      { id: "k_22", type: "kanji", char: "先", readings: ["せん"], meaning: "professeur (dans 先生)", example: "先生の話を聞きなさい", slide: 25, needsVerification: true },
+      { id: "k_23", type: "kanji", char: "生", readings: ["せい", "い"], meaning: "professeur / vivre", example: "先生 / 生きている", slide: 25, needsVerification: true },
+      { id: "k_24", type: "kanji", char: "話", readings: ["はなし", "はな"], meaning: "parler / histoire", example: "先生の話を聞きなさい", slide: 25, needsVerification: false },
+      { id: "k_25", type: "kanji", char: "聞", readings: ["き"], meaning: "écouter / demander", example: "聞きなさい", slide: 25, needsVerification: false },
+      { id: "k_26", type: "kanji", char: "漢", readings: ["かん"], meaning: "kanji (dans 漢字)", example: "この漢字を書きなさい", slide: 25, needsVerification: true },
+      { id: "k_27", type: "kanji", char: "字", readings: ["じ"], meaning: "caractère (dans 漢字)", example: "この漢字を書きなさい", slide: 25, needsVerification: true },
+      { id: "k_28", type: "kanji", char: "書", readings: ["か"], meaning: "écrire (dans 書きます)", example: "書きなさい", slide: 25, needsVerification: false },
+      { id: "k_29", type: "kanji", char: "親", readings: ["おや"], meaning: "parents", example: "こどものとき、親になんといわれていましたか", slide: 26, needsVerification: false },
+      { id: "k_30", type: "kanji", char: "皿", readings: ["さら"], meaning: "assiette / vaisselle", example: "皿をあらいなさい", slide: 27, needsVerification: false },
+      { id: "k_31", type: "kanji", char: "手", readings: ["て"], meaning: "main", example: "手をあらいなさい", slide: 27, needsVerification: false },
+      { id: "k_32", type: "kanji", char: "写", readings: ["しゃ"], meaning: "photo (dans 写真)", example: "ここで写真をとらないで", slide: 35, needsVerification: true },
+      { id: "k_33", type: "kanji", char: "真", readings: ["しん"], meaning: "photo (dans 写真)", example: "ここで写真をとらないで", slide: 35, needsVerification: true },
+      { id: "k_34", type: "kanji", char: "撮", readings: ["と"], meaning: "prendre une photo", example: "写真を撮ります", slide: 35, needsVerification: false },
+      { id: "k_35", type: "kanji", char: "使", readings: ["つか"], meaning: "utiliser", example: "授業中にスマホを使わないで", slide: 35, needsVerification: false },
+      { id: "k_36", type: "kanji", char: "図", readings: ["と"], meaning: "bibliothèque (dans 図書館)", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: true },
+      { id: "k_37", type: "kanji", char: "館", readings: ["かん"], meaning: "bibliothèque (dans 図書館)", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: true },
+      { id: "k_38", type: "kanji", char: "大", readings: ["おお"], meaning: "grand", example: "大きな声", slide: 35, needsVerification: false },
+      { id: "k_39", type: "kanji", char: "声", readings: ["こえ", "ごえ"], meaning: "voix", example: "大きな声 / 大声", slide: 35, needsVerification: false },
+      { id: "k_40", type: "kanji", char: "明", readings: ["あ", "あか"], meaning: "demain / clair", example: "明日 / 明るいうちに", slide: 35, needsVerification: true },
+      { id: "k_41", type: "kanji", char: "日", readings: ["にち", "ひ"], meaning: "jour / Japon", example: "明日 / 1日 / 日本", slide: 35, needsVerification: true },
+      { id: "k_42", type: "kanji", char: "約", readings: ["やく"], meaning: "rendez-vous / réserver", example: "約束 / 予約", slide: 35, needsVerification: true },
+      { id: "k_43", type: "kanji", char: "束", readings: ["そく"], meaning: "rendez-vous (dans 約束)", example: "明日の約束を忘れないで", slide: 35, needsVerification: true },
+      { id: "k_44", type: "kanji", char: "忘", readings: ["わす"], meaning: "oublier", example: "忘れないで", slide: 35, needsVerification: false },
+      { id: "k_45", type: "kanji", char: "靴", readings: ["くつ"], meaning: "chaussures", example: "へやのなかで靴を履かないで", slide: 36, needsVerification: false },
+      { id: "k_46", type: "kanji", char: "履", readings: ["は"], meaning: "chausser", example: "靴を履かないで", slide: 36, needsVerification: false },
+      { id: "k_47", type: "kanji", char: "歩", readings: ["ある"], meaning: "marcher", example: "歩きながらたべないで", slide: 36, needsVerification: false },
+      { id: "k_48", type: "kanji", char: "英", readings: ["えい"], meaning: "anglais (dans 英語)", example: "英語をはなさないで", slide: 36, needsVerification: true },
+      { id: "k_49", type: "kanji", char: "語", readings: ["ご"], meaning: "langue (dans 英語・語彙)", example: "英語 / 日本語", slide: 36, needsVerification: true },
+      { id: "k_50", type: "kanji", char: "電", readings: ["でん"], meaning: "train / électricité", example: "電車 / 電話", slide: 37, needsVerification: true },
+      { id: "k_51", type: "kanji", char: "車", readings: ["しゃ"], meaning: "train / voiture", example: "電車", slide: 37, needsVerification: true },
+      { id: "k_52", type: "kanji", char: "友", readings: ["とも"], meaning: "ami (dans 友達)", example: "友達が疲れています", slide: 45, needsVerification: true },
+      { id: "k_53", type: "kanji", char: "達", readings: ["だち"], meaning: "ami (dans 友達)", example: "友達", slide: 45, needsVerification: true },
+      { id: "k_54", type: "kanji", char: "疲", readings: ["つか"], meaning: "fatigué", example: "疲れています", slide: 45, needsVerification: false },
+      { id: "k_55", type: "kanji", char: "金", readings: ["かね"], meaning: "argent (dans お金)", example: "お金を忘れました", slide: 45, needsVerification: false },
+      { id: "k_56", type: "kanji", char: "辛", readings: ["から"], meaning: "épicé", example: "辛いたべもの", slide: 45, needsVerification: false },
+      { id: "k_57", type: "kanji", char: "苦", readings: ["にが"], meaning: "point faible (dans 苦手)", example: "苦手です", slide: 45, needsVerification: true },
+      { id: "k_58", type: "kanji", char: "遊", readings: ["あそ"], meaning: "jouer / s'amuser", example: "遊ばなくてもいい", slide: 46, needsVerification: false },
+      { id: "k_59", type: "kanji", char: "払", readings: ["はら"], meaning: "payer", example: "払わなくてもいいよ", slide: 46, needsVerification: false },
+      { id: "k_60", type: "kanji", char: "働", readings: ["はたら"], meaning: "travailler", example: "働かなくてもいいよ", slide: 46, needsVerification: false },
+      { id: "k_61", type: "kanji", char: "週", readings: ["しゅう"], meaning: "semaine", example: "１週間に１回", slide: 51, needsVerification: false },
+      { id: "k_62", type: "kanji", char: "間", readings: ["かん", "あいだ"], meaning: "durée / pendant", example: "１週間 / トイレに行っている間に", slide: 51, needsVerification: false },
+      { id: "k_63", type: "kanji", char: "道", readings: ["みち"], meaning: "route / chemin", example: "この道をまっすぐ進むと駅です", slide: 63, needsVerification: false },
+      { id: "k_64", type: "kanji", char: "進", readings: ["すす"], meaning: "avancer", example: "まっすぐ進むと", slide: 63, needsVerification: false },
+      { id: "k_65", type: "kanji", char: "駅", readings: ["えき"], meaning: "gare", example: "駅です", slide: 63, needsVerification: false },
+      { id: "k_66", type: "kanji", char: "仕", readings: ["し"], meaning: "travail (dans 仕事)", example: "仕事をしないとお金がなくなります", slide: 63, needsVerification: true },
+      { id: "k_67", type: "kanji", char: "事", readings: ["ごと"], meaning: "travail (dans 仕事)", example: "仕事", slide: 63, needsVerification: true },
+      { id: "k_68", type: "kanji", char: "建", readings: ["たて"], meaning: "bâtiment (dans 建物)", example: "この建物にのぼると富士山が見えます", slide: 63, needsVerification: true },
+      { id: "k_69", type: "kanji", char: "物", readings: ["もの"], meaning: "chose / bâtiment", example: "建物 / たべもの", slide: 63, needsVerification: true },
+      { id: "k_70", type: "kanji", char: "山", readings: ["さん"], meaning: "montagne (dans 富士山)", example: "富士山", slide: 63, needsVerification: false },
+      { id: "k_71", type: "kanji", char: "水", readings: ["みず", "すい"], meaning: "eau", example: "水 / 水蒸気", slide: 65, needsVerification: false },
+      { id: "k_72", type: "kanji", char: "気", readings: ["き"], meaning: "air / vapeur / énergie", example: "空気 / 水蒸気 / 元気", slide: 65, needsVerification: true },
+      { id: "k_73", type: "kanji", char: "春", readings: ["はる"], meaning: "printemps", example: "春になると、さくらがさきます", slide: 67, needsVerification: false },
+      { id: "k_74", type: "kanji", char: "分", readings: ["ぶん"], meaning: "portion", example: "わたしの分ものこしておいてください", slide: 105, needsVerification: false },
+      { id: "k_75", type: "kanji", char: "飾", readings: ["かざ"], meaning: "décorer", example: "きれいな花が飾ってありますね", slide: 107, needsVerification: false },
+
+      // Vocabulaire (extrait des diapositives N4文法)
+      { id: "v_01", type: "vocab", char: "宿題", readings: ["しゅくだい"], meaning: "devoirs", example: "宿題がなかなか終わらない (Je n'arrive pas à finir mes devoirs.)", slide: 6, needsVerification: false },
+      { id: "v_02", type: "vocab", char: "終わらない", readings: ["おわらない"], meaning: "ne pas finir (forme ない)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: false },
+      { id: "v_03", type: "vocab", char: "待ちます", readings: ["まちます"], meaning: "attendre (forme ない : またない)", example: "まちます → またない", slide: 7, needsVerification: false },
+      { id: "v_04", type: "vocab", char: "かえります", readings: ["かえります"], meaning: "rentrer (forme ない : かえらない)", example: "かえります → かえらない", slide: 7, needsVerification: false },
+      { id: "v_05", type: "vocab", char: "読みます", readings: ["よみます"], meaning: "lire (forme ない : 読まない)", example: "読みます → 読まない", slide: 7, needsVerification: false },
+      { id: "v_06", type: "vocab", char: "あそびます", readings: ["あそびます"], meaning: "jouer (forme ない : あそばない)", example: "あそびます → あそばない", slide: 7, needsVerification: false },
+      { id: "v_07", type: "vocab", char: "行きます", readings: ["いきます"], meaning: "aller (forme ない : 行かない)", example: "行きます → 行かない", slide: 7, needsVerification: false },
+      { id: "v_08", type: "vocab", char: "買います", readings: ["かいます"], meaning: "acheter (forme ない : 買わない)", example: "☆買います → 買わない", slide: 7, needsVerification: false },
+      { id: "v_09", type: "vocab", char: "成功します", readings: ["せいこうします"], meaning: "réussir", example: "ダイエットがなかなか成功しない。", slide: 14, needsVerification: false },
+      { id: "v_10", type: "vocab", char: "火", readings: ["ひ"], meaning: "feu", example: "ひがなかなかつかない。", slide: 14, needsVerification: false },
+      { id: "v_11", type: "vocab", char: "起きます", readings: ["おきます"], meaning: "se lever", example: "こどもがなかなかおきない。", slide: 14, needsVerification: false },
+      { id: "v_12", type: "vocab", char: "母", readings: ["はは"], meaning: "mère", example: "母からなかなかでんわが来ない", slide: 14, needsVerification: false },
+      { id: "v_13", type: "vocab", char: "忙しい", readings: ["いそがしい"], meaning: "occupé", example: "わたしは忙しくて、なかなかりょこうできません。", slide: 15, needsVerification: false },
+      { id: "v_14", type: "vocab", char: "眠い", readings: ["ねむい"], meaning: "avoir sommeil", example: "終わらないし、眠い", slide: 17, needsVerification: false },
+      { id: "v_15", type: "vocab", char: "野菜", readings: ["やさい"], meaning: "légumes", example: "野菜をたべなさい (Mange des légumes.)", slide: 25, needsVerification: false },
+      { id: "v_16", type: "vocab", char: "先生", readings: ["せんせい"], meaning: "professeur", example: "先生の話を聞きなさい (Écoute le professeur.)", slide: 25, needsVerification: false },
+      { id: "v_17", type: "vocab", char: "漢字", readings: ["かんじ"], meaning: "kanji", example: "この漢字を書きなさい (Écris ce kanji.)", slide: 25, needsVerification: false },
+      { id: "v_18", type: "vocab", char: "親", readings: ["おや"], meaning: "parents", example: "こどものとき、親になんといわれていましたか。", slide: 26, needsVerification: false },
+      { id: "v_19", type: "vocab", char: "皿", readings: ["さら"], meaning: "assiette / vaisselle", example: "皿をあらいなさい (faire la vaisselle)", slide: 27, needsVerification: false },
+      { id: "v_20", type: "vocab", char: "写真", readings: ["しゃしん"], meaning: "photo", example: "ここで写真をとらないで (Ne prenez pas de photos ici.)", slide: 35, needsVerification: false },
+      { id: "v_21", type: "vocab", char: "授業中", readings: ["じゅぎょうちゅう"], meaning: "pendant le cours", example: "授業中にスマホを使わないで", slide: 35, needsVerification: false },
+      { id: "v_22", type: "vocab", char: "図書館", readings: ["としょかん"], meaning: "bibliothèque", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: false },
+      { id: "v_23", type: "vocab", char: "約束", readings: ["やくそく"], meaning: "rendez-vous / promesse", example: "明日の約束を忘れないで", slide: 35, needsVerification: false },
+      { id: "v_24", type: "vocab", char: "靴", readings: ["くつ"], meaning: "chaussures", example: "へやのなかで靴を履かないで", slide: 36, needsVerification: false },
+      { id: "v_25", type: "vocab", char: "英語", readings: ["えいご"], meaning: "langue anglaise", example: "英語をはなさないで", slide: 36, needsVerification: false },
+      { id: "v_26", type: "vocab", char: "電車", readings: ["でんしゃ"], meaning: "train", example: "電車の中でたべないで", slide: 37, needsVerification: false },
+      { id: "v_27", type: "vocab", char: "友達", readings: ["ともだち"], meaning: "ami", example: "友達が疲れています。", slide: 45, needsVerification: false },
+      { id: "v_28", type: "vocab", char: "辛い", readings: ["からい"], meaning: "épicé", example: "友達は辛いたべものが苦手です。", slide: 45, needsVerification: false },
+      { id: "v_29", type: "vocab", char: "苦手", readings: ["にがて"], meaning: "ne pas aimer / point faible", example: "友達は辛いたべものが苦手です。", slide: 45, needsVerification: false },
+      { id: "v_30", type: "vocab", char: "１週間", readings: ["いっしゅうかん"], meaning: "une semaine", example: "１週間に１回、ヨガをします。", slide: 51, needsVerification: false },
+      { id: "v_31", type: "vocab", char: "１か月", readings: ["いっかげつ"], meaning: "un mois", example: "１か月に２回、かぞくと電話をします。", slide: 53, needsVerification: false },
+      { id: "v_32", type: "vocab", char: "駅", readings: ["えき"], meaning: "gare", example: "この道をまっすぐ進むと駅です。", slide: 63, needsVerification: false },
+      { id: "v_33", type: "vocab", char: "仕事", readings: ["しごと"], meaning: "travail", example: "仕事をしないとお金がなくなります", slide: 63, needsVerification: false },
+      { id: "v_34", type: "vocab", char: "建物", readings: ["たてもの"], meaning: "bâtiment", example: "この建物にのぼると富士山が見えます。", slide: 63, needsVerification: false },
+      { id: "v_35", type: "vocab", char: "富士山", readings: ["ふじさん"], meaning: "Mont Fuji", example: "この建物にのぼると富士山が見えます。", slide: 63, needsVerification: false },
+      { id: "v_36", type: "vocab", char: "水蒸気", readings: ["すいじょうき"], meaning: "vapeur d'eau", example: "水の一部は何になりますか？ 水蒸気", slide: 65, needsVerification: false },
+      { id: "v_37", type: "vocab", char: "季節", readings: ["きせつ"], meaning: "saison", example: "季節が変わると、どうなりますか？", slide: 67, needsVerification: false },
+      { id: "v_38", type: "vocab", char: "春", readings: ["はる"], meaning: "printemps", example: "春になると、さくらがさきます。", slide: 67, needsVerification: false },
+      { id: "v_39", type: "vocab", char: "予約します", readings: ["よやくします"], meaning: "réserver", example: "ホテルの部屋を予約しておきました。", slide: 105, needsVerification: false },
+      { id: "v_40", type: "vocab", char: "ワイン", readings: ["ワイン"], meaning: "vin", example: "れいぞうこに白ワインを入れておきます。", slide: 105, needsVerification: false },
+      { id: "v_41", type: "vocab", char: "分", readings: ["ぶん"], meaning: "portion", example: "わたしの分ものこしておいてください。", slide: 105, needsVerification: false },
+      { id: "v_42", type: "vocab", char: "のこします", readings: ["のこします"], meaning: "laisser / garder", example: "わたしの分ものこしておいてください。", slide: 105, needsVerification: false }
+    ];
+
+    // ==========================================
+    // 2. GESTION D'ÉTAT LOCAL PERSISTANT & SYNC
+    // ==========================================
+    const STORAGE_KEY = 'nihongo_n4_state_v1';
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return {
+        userId: 'florentin',
+        deviceId: 'dev_' + Math.random().toString(36).slice(2, 9),
+        serverUrl: window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000',
+        lastSync: 0,
+        items: INITIAL_ITEMS,
+        progress: {}, // itemId -> { reps, interval, ease, successCount, failCount, lastReviewed, nextReview, mastery, streak }
+        outbox: [],   // file d'attente hors ligne
+        historyLog: [] // { date: 'YYYY-MM-DD', count: number, success: number }
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'home';
+    let isOnline = navigator.onLine;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateBadges();
+    }
+
+    function enqueueSync(event) {
+      state.outbox.push({
+        ...event,
+        timestamp: Date.now()
+      });
+      saveState();
+      if (isOnline) triggerSync();
+    }
+
+    async function triggerSync() {
+      updateNetUI();
+      if (!isOnline || !state.serverUrl) return;
+      try {
+        const res = await fetch(`${state.serverUrl.replace(/\/$/, '')}/api/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: state.userId,
+            deviceId: state.deviceId,
+            lastSync: state.lastSync,
+            outbox: state.outbox
+          })
+        });
+        if (!res.ok) throw new Error('Sync HTTP error');
+        const data = await res.json();
+
+        // Appliquer les mises à jour distantes
+        if (Array.isArray(data.items)) {
+          const map = new Map(state.items.map(i => [i.id, i]));
+          for (const remoteItem of data.items) {
+            if (remoteItem.deletedAt) {
+              map.delete(remoteItem.id);
+            } else {
+              map.set(remoteItem.id, remoteItem);
+            }
+          }
+          state.items = Array.from(map.values());
+        }
+        if (data.progress) {
+          state.progress = { ...state.progress, ...data.progress };
+        }
+        state.outbox = [];
+        state.lastSync = data.serverTime || Date.now();
+        saveState();
+        render();
+      } catch (err) {
+        console.warn('Serveur injoignable, conservation locale en file d’attente:', err.message);
+        updateNetUI(true);
+      }
+    }
+
+    function updateNetUI(syncFailed = false) {
+      const pill = document.getElementById('net-status');
+      const label = document.getElementById('net-label');
+      const outboxInd = document.getElementById('outbox-indicator');
+      if (!isOnline) {
+        pill.classList.add('offline');
+        label.textContent = 'Hors ligne (Local)';
+      } else if (syncFailed) {
+        pill.classList.add('offline');
+        label.textContent = 'Serveur en attente';
+      } else {
+        pill.classList.remove('offline');
+        label.textContent = 'Synchronisé';
+      }
+      outboxInd.textContent = state.outbox.length > 0 ? `${state.outbox.length} en attente` : '';
+    }
+
+    window.addEventListener('online', () => { isOnline = true; triggerSync(); });
+    window.addEventListener('offline', () => { isOnline = false; updateNetUI(); });
+
+    // ==========================================
+    // 3. MOTEUR SRS (SPACED REPETITION SYSTEM)
+    // ==========================================
+    function getProgress(itemId) {
+      return state.progress[itemId] || {
+        reps: 0,
+        interval: 0,
+        ease: 2.5,
+        successCount: 0,
+        failCount: 0,
+        lastReviewed: 0,
+        nextReview: 0,
+        mastery: 0,
+        streak: 0
+      };
+    }
+
+    // quality: 1 (À revoir), 2 (Difficile), 3 (Bien), 4 (Facile)
+    function recordReview(itemId, quality, mode = 'standard') {
+      const p = { ...getProgress(itemId) };
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      if (quality === 1) {
+        p.reps = 0;
+        p.interval = 0.01; // ~15 minutes
+        p.ease = Math.max(1.3, p.ease - 0.2);
+        p.failCount += 1;
+        p.streak = 0;
+        p.mastery = Math.max(0, p.mastery - 15);
+      } else {
+        p.successCount += 1;
+        p.streak += 1;
+        if (p.reps === 0) {
+          p.interval = quality === 4 ? 3 : 1;
+        } else if (p.reps === 1) {
+          p.interval = quality === 4 ? 6 : 3;
+        } else {
+          const factor = quality === 2 ? 1.2 : (quality === 4 ? p.ease * 1.3 : p.ease);
+          p.interval = Math.round(p.interval * factor * 10) / 10;
+        }
+        p.reps += 1;
+        p.ease = Math.max(1.3, p.ease + (quality === 4 ? 0.15 : (quality === 2 ? -0.15 : 0)));
+        p.mastery = Math.min(100, p.mastery + (quality === 4 ? 25 : (quality === 3 ? 18 : 10)));
+      }
+
+      p.lastReviewed = now;
+      p.nextReview = now + p.interval * dayMs;
+      state.progress[itemId] = p;
+
+      // Journal quotidien
+      const today = new Date().toISOString().slice(0, 10);
+      let dayEntry = state.historyLog.find(h => h.date === today);
+      if (!dayEntry) {
+        dayEntry = { date: today, count: 0, success: 0 };
+        state.historyLog.push(dayEntry);
+      }
+      dayEntry.count += 1;
+      if (quality >= 2) dayEntry.success += 1;
+
+      enqueueSync({
+        kind: 'REVIEW',
+        review: {
+          reviewId: `${state.deviceId}_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          itemId,
+          quality,
+          mode
+        },
+        progress: p
+      });
+    }
+
+    function getDueItems() {
+      const now = Date.now();
+      return state.items
+        .filter(item => {
+          const p = state.progress[item.id];
+          return p && p.nextReview <= now;
+        })
+        .sort((a, b) => {
+          const pa = getProgress(a.id);
+          const pb = getProgress(b.id);
+          // Prioriser les éléments difficiles ou en retard
+          const scoreA = (pa.failCount * 10) + ((now - pa.nextReview) / 3600000);
+          const scoreB = (pb.failCount * 10) + ((now - pb.nextReview) / 3600000);
+          return scoreB - scoreA;
+        });
+    }
+
+    function getNewItems() {
+      return state.items.filter(item => !state.progress[item.id]);
+    }
+
+    function updateBadges() {
+      document.getElementById('badge-new').textContent = getNewItems().length;
+      document.getElementById('badge-due').textContent = getDueItems().length;
+    }
+
+    // ==========================================
+    // 4. NAVIGATION & VUES
+    // ==========================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      currentTab = tab;
+      render();
+    }
+
+    function render() {
+      updateBadges();
+      updateNetUI();
+      const container = document.getElementById('app-content');
+      if (currentTab === 'home') renderHome(container);
+      else if (currentTab === 'learn') renderLearn(container);
+      else if (currentTab === 'review') renderReview(container);
+      else if (currentTab === 'write') renderWrite(container);
+      else if (currentTab === 'library') renderLibrary(container);
+      else if (currentTab === 'stats') renderStats(container);
+      else if (currentTab === 'settings') renderSettings(container);
+    }
+
+    // --- VUE 1 : ACCUEIL ---
+    function renderHome(el) {
+      const due = getDueItems();
+      const news = getNewItems();
+      const mastered = state.items.filter(i => getProgress(i.id).mastery >= 80);
+      const learning = state.items.filter(i => {
+        const m = getProgress(i.id).mastery;
+        return m > 0 && m < 80;
+      });
+
+      el.innerHTML = `
+        <div style="margin-bottom:20px;">
+          <h1 style="font-size:1.5rem;">Bonjour ! Prêt pour votre session N4 ?</h1>
+          <p style="color:var(--text-muted);">Source : Diapositives <strong>N4文法</strong> • ${state.items.length} fiches actives</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <h3>À réviser aujourd'hui</h3>
+            <div class="stat-val" style="color:var(--primary);">${due.length}</div>
+          </div>
+          <div class="card">
+            <h3>Nouveaux éléments</h3>
+            <div class="stat-val" style="color:var(--indigo);">${news.length}</div>
+          </div>
+          <div class="card">
+            <h3>En cours d'apprentissage</h3>
+            <div class="stat-val" style="color:var(--amber);">${learning.length}</div>
+          </div>
+          <div class="card">
+            <h3>Maîtrisés (≥80%)</h3>
+            <div class="stat-val" style="color:var(--emerald);">${mastered.length}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>🎯 Session Quotidienne Adaptative</h2>
+            <p style="color:var(--text-muted); margin-bottom:16px;">
+              Priorise automatiquement vos révisions arrivées à échéance, vos erreurs fréquentes, puis introduit de nouveaux kanji et mots.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="switchTab('review')">
+                Lancer les révisions (${due.length})
+              </button>
+              <button class="btn btn-indigo" onclick="switchTab('learn')">
+                Découvrir (${Math.min(5, news.length)} nouveaux)
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>✍️ Entraînement Calligraphique</h2>
+            <p style="color:var(--text-muted); margin-bottom:16px;">
+              Tracez les kanji au doigt, au stylet ou à la souris avec ordre des traits et évaluation de précision.
+            </p>
+            <button class="btn btn-secondary" onclick="switchTab('write')">Ouvrir l'atelier d'écriture</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VUE 2 : APPRENTISSAGE (NOUVEAUX ÉLÉMENTS) ---
+    let learnBatch = [];
+    let learnIndex = 0;
+
+    function renderLearn(el) {
+      if (learnBatch.length === 0) {
+        learnBatch = getNewItems().slice(0, 5);
+        learnIndex = 0;
+      }
+      if (learnBatch.length === 0) {
+        el.innerHTML = `<div class="card quiz-box"><h2>🎉 Tous les éléments ont été découverts !</h2><p style="margin:12px 0; color:var(--text-muted);">Passez aux révisions pour consolider votre mémoire.</p><button class="btn btn-primary" onclick="switchTab('review')">Aller aux révisions</button></div>`;
+        return;
+      }
+
+      const item = learnBatch[learnIndex];
+      el.innerHTML = `
+        <div class="card quiz-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="tag ${item.type === 'kanji' ? 'tag-kanji' : 'tag-vocab'}">${item.type === 'kanji' ? 'KANJI' : 'VOCABULAIRE'}</span>
+            <span style="color:var(--text-muted); font-size:0.85rem;">Fiche ${learnIndex + 1} / ${learnBatch.length} (Slide ${item.slide || '?'})</span>
+          </div>
+
+          <div class="quiz-prompt">${item.char}</div>
+          <div style="font-size:1.3rem; font-weight:700; color:var(--indigo); margin-bottom:6px;" class="jp">
+            ${item.readings && item.readings.length ? item.readings.join(' ・ ') : '<em>Lecture non précisée sur la slide</em>'}
+          </div>
+          <div style="font-size:1.15rem; font-weight:600; margin-bottom:14px;">${item.meaning}</div>
+          ${item.example ? `<div style="background:var(--surface-alt); padding:12px; border-radius:10px; font-size:0.95rem;" class="jp"><strong>Exemple :</strong> ${item.example}</div>` : ''}
+          ${item.needsVerification ? `<div style="margin-top:10px;"><span class="tag tag-warn">⚠️ Données partielles sur la diapositive — modifiable dans la bibliothèque</span></div>` : ''}
+
+          <div style="display:flex; justify-content:space-between; margin-top:24px;">
+            <button class="btn btn-secondary" ${learnIndex === 0 ? 'disabled' : ''} onclick="learnIndex--; render();">← Précédent</button>
+            <button class="btn btn-primary" onclick="completeLearnItem('${item.id}')">
+              ${learnIndex < learnBatch.length - 1 ? 'Mémorisé, suivant →' : 'Terminer et lancer le mini-quiz ✓'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function completeLearnItem(id) {
+      if (!state.progress[id]) {
+        recordReview(id, 3, 'discovery');
+      }
+      if (learnIndex < learnBatch.length - 1) {
+        learnIndex++;
+        render();
+      } else {
+        learnBatch = [];
+        switchTab('review');
+      }
+    }
+
+    // --- VUE 3 : RÉVISIONS ADAPTATIVES & EXERCICES VARIÉS ---
+    let currentQuiz = null;
+    let quizRevealed = false;
+    let quizFeedback = '';
+
+    function buildExercise(item) {
+      const others = state.items.filter(i => i.id !== item.id && i.type === item.type);
+      const pickDistractors = (fn) => {
+        const pool = [...others].sort(() => Math.random() - 0.5).map(fn).filter(Boolean);
+        return Array.from(new Set(pool)).slice(0, 3);
+      };
+
+      const modes = item.type === 'kanji'
+        ? ['meaning_qcm', 'kanji_qcm', 'reading_input', 'handwriting_quiz']
+        : ['meaning_qcm', 'word_qcm', 'reading_input', 'cloze_input'];
+
+      // Éviter reading_input si aucune lecture n'est renseignée
+      const validModes = modes.filter(m => !(m === 'reading_input' && (!item.readings || item.readings.length === 0)));
+      const mode = validModes[Math.floor(Math.random() * validModes.length)];
+
+      if (mode === 'meaning_qcm') {
+        const opts = [item.meaning, ...pickDistractors(i => i.meaning)].sort(() => Math.random() - 0.5);
+        return { item, mode, title: 'Quelle est la signification ?', prompt: item.char, options: opts, answer: item.meaning };
+      }
+      if (mode === 'kanji_qcm' || mode === 'word_qcm') {
+        const opts = [item.char, ...pickDistractors(i => i.char)].sort(() => Math.random() - 0.5);
+        return { item, mode, title: 'Sélectionnez le caractère / mot correspondant :', prompt: item.meaning, options: opts, answer: item.char };
+      }
+      if (mode === 'reading_input') {
+        return { item, mode, title: 'Saisissez la lecture en hiragana / katakana :', prompt: item.char, answerList: item.readings };
+      }
+      if (mode === 'cloze_input') {
+        const chars = Array.from(item.char);
+        const maskIdx = Math.floor(Math.random() * chars.length);
+        const expectedChar = chars[maskIdx];
+        chars[maskIdx] = '＿';
+        return { item, mode, title: `Complétez le caractère manquant (${item.meaning}) :`, prompt: chars.join(''), answer: expectedChar };
+      }
+      return { item, mode: 'handwriting_quiz', title: `Tracez le kanji pour : « ${item.meaning} »`, prompt: item.char };
+    }
+
+    function renderReview(el) {
+      const due = getDueItems();
+      const pool = due.length > 0 ? due : state.items.filter(i => state.progress[i.id]);
+
+      if (pool.length === 0) {
+        el.innerHTML = `<div class="card quiz-box"><h2>Aucun élément en cours de révision</h2><p style="margin:12px 0; color:var(--text-muted);">Commencez par découvrir de nouveaux kanji et mots dans l'onglet Apprentissage.</p><button class="btn btn-primary" onclick="switchTab('learn')">Découvrir des fiches</button></div>`;
+        return;
+      }
+
+      if (!currentQuiz || !pool.some(i => i.id === currentQuiz.item.id)) {
+        currentQuiz = buildExercise(pool[0]);
+        quizRevealed = false;
+        quizFeedback = '';
+      }
+
+      const q = currentQuiz;
+      let bodyHtml = '';
+
+      if (q.options) {
+        bodyHtml = `
+          <div class="options-grid">
+            ${q.options.map(opt => `
+              <button class="option-btn jp ${quizRevealed ? (opt === q.answer ? 'correct' : '') : ''}"
+                ${quizRevealed ? 'disabled' : ''}
+                onclick="checkOptionAnswer('${opt.replace(/'/g, "\'")}')">${opt}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.mode === 'reading_input' || q.mode === 'cloze_input') {
+        bodyHtml = `
+          <div style="max-width:340px; margin:16px auto;">
+            <input type="text" id="quiz-text-input" class="jp" placeholder="Votre réponse en japonais..." ${quizRevealed ? 'disabled' : ''} onkeydown="if(event.key==='Enter') checkTextAnswer()" />
+            ${!quizRevealed ? `<button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="checkTextAnswer()">Vérifier</button>` : ''}
+          </div>
+        `;
+      } else if (q.mode === 'handwriting_quiz') {
+        bodyHtml = `
+          <div class="canvas-wrap">
+            <canvas id="guide-canvas" width="280" height="280"></canvas>
+            <canvas id="draw-canvas" width="280" height="280"></canvas>
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:10px;">
+            <button class="btn btn-secondary btn-sm" onclick="clearPad()">Effacer</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleGhostGuide('${q.item.char}')">Aide / Modèle</button>
+            <button class="btn btn-primary btn-sm" onclick="evaluateDrawing('${q.item.char}', true)">Évaluer mon tracé</button>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="card quiz-box">
+          <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.85rem;">
+            <span>${due.length > 0 ? `À réviser : ${due.length}` : 'Mode entraînement libre (tout est à jour)'}</span>
+            <span class="tag ${q.item.type === 'kanji' ? 'tag-kanji' : 'tag-vocab'}">${q.item.type.toUpperCase()}</span>
+          </div>
+
+          <h3 style="margin-top:14px;">${q.title}</h3>
+          ${q.mode !== 'handwriting_quiz' ? `<div class="quiz-prompt">${q.prompt}</div>` : ''}
+
+          ${bodyHtml}
+
+          ${quizFeedback ? `<div style="margin-top:14px; font-weight:700;">${quizFeedback}</div>` : ''}
+
+          ${quizRevealed ? `
+            <div style="margin-top:16px; padding:12px; background:var(--surface-alt); border-radius:10px; text-align:left;">
+              <div><strong>${q.item.char}</strong> — <span class="jp">${(q.item.readings || []).join(' ・ ') || '—'}</span></div>
+              <div>${q.item.meaning}</div>
+              ${q.item.example ? `<div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;" class="jp">${q.item.example}</div>` : ''}
+            </div>
+            <div class="srs-actions">
+              <button class="srs-btn" style="background:#dc2626;" onclick="finishReview(1)">1. À revoir</button>
+              <button class="srs-btn" style="background:#d97706;" onclick="finishReview(2)">2. Difficile</button>
+              <button class="srs-btn" style="background:#059669;" onclick="finishReview(3)">3. Bien</button>
+              <button class="srs-btn" style="background:#2563eb;" onclick="finishReview(4)">4. Facile</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (q.mode === 'handwriting_quiz') {
+        initPad(q.item.char, false);
+      } else if (document.getElementById('quiz-text-input') && !quizRevealed) {
+        document.getElementById('quiz-text-input').focus();
+      }
+    }
+
+    function checkOptionAnswer(selected) {
+      quizRevealed = true;
+      const ok = selected === currentQuiz.answer;
+      quizFeedback = ok ? '✅ Bonne réponse !' : `❌ Attendu : ${currentQuiz.answer}`;
+      render();
+    }
+
+    function checkTextAnswer() {
+      const val = (document.getElementById('quiz-text-input')?.value || '').trim();
+      if (!val) return;
+      quizRevealed = true;
+      if (currentQuiz.answerList) {
+        const ok = currentQuiz.answerList.includes(val);
+        quizFeedback = ok ? '✅ Lecture exacte !' : `❌ Attendu : ${currentQuiz.answerList.join(' ou ')}`;
+      } else {
+        const ok = val === currentQuiz.answer;
+        quizFeedback = ok ? '✅ Exact !' : `❌ Caractère attendu : ${currentQuiz.answer}`;
+      }
+      render();
+    }
+
+    function finishReview(quality) {
+      recordReview(currentQuiz.item.id, quality, currentQuiz.mode);
+      currentQuiz = null;
+      render();
+    }
+
+    // --- VUE 4 : ATELIER D'ÉCRITURE MANUSCRITE ---
+    let selectedKanjiId = 'k_01';
+    let showGhost = true;
+    let strokeTimer = null;
+
+    function renderWrite(el) {
+      const kanjis = state.items.filter(i => i.type === 'kanji');
+      const current = kanjis.find(k => k.id === selectedKanjiId) || kanjis[0];
+
+      el.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <h2>✍️ Atelier d'écriture tactile & souris</h2>
+            <div style="margin:12px 0;">
+              <label style="font-size:0.85rem; color:var(--text-muted);">Choisir un kanji du cours N4 :</label>
+              <select onchange="selectedKanjiId=this.value; render();" class="jp">
+                ${kanjis.map(k => `<option value="${k.id}" ${k.id === current.id ? 'selected' : ''}>${k.char} — ${k.meaning}</option>`).join('')}
+              </select>
+            </div>
+
+            <div style="padding:12px; background:var(--surface-alt); border-radius:10px; margin-bottom:14px;">
+              <div style="font-size:1.5rem; font-weight:800;" class="jp">${current.char} <span style="font-size:1rem; font-weight:500; color:var(--indigo);">${(current.readings || []).join(' ・ ')}</span></div>
+              <div>${current.meaning}</div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="guide-canvas" width="280" height="280"></canvas>
+              <canvas id="draw-canvas" width="280" height="280"></canvas>
+            </div>
+
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn btn-secondary btn-sm" onclick="clearPad()">🗑️ Effacer</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleGhostGuide('${current.char}')">👁️ Modèle</button>
+              <button class="btn btn-indigo btn-sm" onclick="animateStrokeGuide('${current.char}')">▶️ Animation traits</button>
+              <button class="btn btn-primary btn-sm" onclick="evaluateDrawing('${current.char}', false)">✓ Évaluer le tracé</button>
+            </div>
+            <div id="write-score-box" style="margin-top:14px; text-align:center; font-weight:700;"></div>
+          </div>
+
+          <div class="card">
+            <h2>Conseils de tracé</h2>
+            <ul style="padding-left:18px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+              <li>Respectez l'ordre traditionnel : <strong>de haut en bas</strong> et <strong>de gauche à droite</strong>.</li>
+              <li>Utilisez la grille pointillée pour équilibrer les proportions du caractère.</li>
+              <li>Le moteur d'évaluation compare la couverture de votre tracé avec le gabarit vectoriel et pénalise les débordements hors du caractère.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+      initPad(current.char, showGhost);
+    }
+
+    function initPad(char, displayGhost) {
+      const guide = document.getElementById('guide-canvas');
+      const draw = document.getElementById('draw-canvas');
+      if (!guide || !draw) return;
+      const gCtx = guide.getContext('2d');
+      const dCtx = draw.getContext('2d');
+
+      drawGridAndChar(gCtx, char, displayGhost ? 0.16 : 0);
+
+      dCtx.lineWidth = 11;
+      dCtx.lineCap = 'round';
+      dCtx.lineJoin = 'round';
+      dCtx.strokeStyle = '#0f172a';
+
+      let drawing = false;
+      const getPos = (e) => {
+        const rect = draw.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (draw.width / rect.width),
+          y: (clientY - rect.top) * (draw.height / rect.height)
+        };
+      };
+
+      const start = (e) => { e.preventDefault(); drawing = true; const p = getPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); };
+      const end = () => { drawing = false; };
+
+      draw.onmousedown = start;
+      draw.onmousemove = move;
+      window.onmouseup = end;
+      draw.ontouchstart = start;
+      draw.ontouchmove = move;
+      draw.ontouchend = end;
+    }
+
+    function drawGridAndChar(ctx, char, alpha, clipProgress = 1) {
+      ctx.clearRect(0, 0, 280, 280);
+      // Grille calligraphique
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(140, 0); ctx.lineTo(140, 280);
+      ctx.moveTo(0, 140); ctx.lineTo(280, 140);
+      ctx.stroke();
+      ctx.restore();
+
+      if (alpha > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, 280 * clipProgress, 280 * clipProgress);
+        ctx.clip();
+        ctx.fillStyle = `rgba(225, 29, 72, ${alpha})`;
+        ctx.font = 'bold 210px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(char, 140, 148);
+        ctx.restore();
+      }
+    }
+
+    function clearPad() {
+      const draw = document.getElementById('draw-canvas');
+      if (draw) draw.getContext('2d').clearRect(0, 0, 280, 280);
+      const box = document.getElementById('write-score-box');
+      if (box) box.textContent = '';
+    }
+
+    function toggleGhostGuide(char) {
+      showGhost = !showGhost;
+      const guide = document.getElementById('guide-canvas');
+      if (guide) drawGridAndChar(guide.getContext('2d'), char, showGhost ? 0.18 : 0);
+    }
+
+    function animateStrokeGuide(char) {
+      const guide = document.getElementById('guide-canvas');
+      if (!guide) return;
+      if (strokeTimer) clearInterval(strokeTimer);
+      let step = 0.1;
+      strokeTimer = setInterval(() => {
+        drawGridAndChar(guide.getContext('2d'), char, 0.35, step);
+        step += 0.08;
+        if (step > 1.05) {
+          clearInterval(strokeTimer);
+          drawGridAndChar(guide.getContext('2d'), char, showGhost ? 0.16 : 0, 1);
+        }
+      }, 60);
+    }
+
+    function evaluateDrawing(char, inQuiz) {
+      const draw = document.getElementById('draw-canvas');
+      if (!draw) return;
+
+      // Créer un canevas de référence hors écran pour comparer les pixels
+      const ref = document.createElement('canvas');
+      ref.width = 280; ref.height = 280;
+      const rCtx = ref.getContext('2d');
+      rCtx.fillStyle = '#000';
+      rCtx.font = 'bold 210px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
+      rCtx.textAlign = 'center';
+      rCtx.textBaseline = 'middle';
+      rCtx.fillText(char, 140, 148);
+
+      const userPixels = draw.getContext('2d').getImageData(0, 0, 280, 280).data;
+      const refPixels = rCtx.getImageData(0, 0, 280, 280).data;
+
+      let refCount = 0, userCount = 0, overlap = 0;
+      for (let i = 3; i < refPixels.length; i += 4) {
+        const isRef = refPixels[i] > 50;
+        const isUser = userPixels[i] > 50;
+        if (isRef) refCount++;
+        if (isUser) userCount++;
+        if (isRef && isUser) overlap++;
+      }
+
+      if (userCount < 80) {
+        const msg = '⚠️ Tracé trop court. Dessinez le kanji complet avant de valider.';
+        if (inQuiz) { quizFeedback = msg; render(); }
+        else document.getElementById('write-score-box').innerHTML = `<span style="color:var(--amber);">${msg}</span>`;
+        return;
+      }
+
+      const recall = overlap / Math.max(1, refCount);
+      const precision = overlap / Math.max(1, userCount);
+      const rawScore = Math.min(100, Math.round(((recall * 0.55) + (precision * 0.45)) * 185));
+
+      const verdict = rawScore >= 75
+        ? `🌟 Excellent tracé (${rawScore}%) ! Proportions bien respectées.`
+        : (rawScore >= 50 ? `👍 Correct (${rawScore}%). Affinez le centrage des traits.` : `🔄 À retravailler (${rawScore}%). Activez le modèle pour vérifier les proportions.`);
+
+      if (inQuiz) {
+        quizRevealed = true;
+        quizFeedback = verdict;
+        render();
+      } else {
+        document.getElementById('write-score-box').innerHTML = `<span style="color:${rawScore >= 50 ? 'var(--emerald)' : 'var(--primary)'};">${verdict}</span>`;
+      }
+    }
+
+    // --- VUE 5 : BIBLIOTHÈQUE & ÉDITION ---
+    let libFilter = 'all';
+    let libSearch = '';
+
+    function renderLibrary(el) {
+      const filtered = state.items.filter(item => {
+        if (libFilter === 'kanji' && item.type !== 'kanji') return false;
+        if (libFilter === 'vocab' && item.type !== 'vocab') return false;
+        if (libFilter === 'verify' && !item.needsVerification) return false;
+        if (libSearch) {
+          const q = libSearch.toLowerCase();
+          return item.char.toLowerCase().includes(q) ||
+                 item.meaning.toLowerCase().includes(q) ||
+                 (item.readings || []).some(r => r.includes(q));
+        }
+        return true;
+      });
+
+      el.innerHTML = `
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2>📚 Bibliothèque Kanji & Vocabulaire (${filtered.length})</h2>
+            <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajouter une fiche</button>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" style="max-width:280px;" placeholder="Rechercher kanji, kana, français..." value="${libSearch}" oninput="libSearch=this.value; render();" />
+            <select style="max-width:200px;" onchange="libFilter=this.value; render();">
+              <option value="all" ${libFilter==='all'?'selected':''}>Tout afficher</option>
+              <option value="kanji" ${libFilter==='kanji'?'selected':''}>Kanji uniquement</option>
+              <option value="vocab" ${libFilter==='vocab'?'selected':''}>Vocabulaire uniquement</option>
+              <option value="verify" ${libFilter==='verify'?'selected':''}>⚠️ À vérifier</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Japonais</th>
+                <th>Lectures</th>
+                <th>Signification</th>
+                <th>Maîtrise</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(item => {
+                const p = getProgress(item.id);
+                return `
+                  <tr>
+                    <td><span class="tag ${item.type==='kanji'?'tag-kanji':'tag-vocab'}">${item.type}</span></td>
+                    <td class="jp" style="font-size:1.25rem; font-weight:700;">${item.char}</td>
+                    <td class="jp">${(item.readings || []).join(' ・ ') || '<span class="tag tag-warn">Manquant</span>'}</td>
+                    <td>
+                      ${item.meaning}
+                      ${item.needsVerification ? '<span class="tag tag-warn" title="Information partielle sur la diapositive">⚠️ À vérifier</span>' : ''}
+                    </td>
+                    <td style="min-width:110px;">
+                      <div class="progress-bar"><div class="progress-fill" style="width:${p.mastery}%"></div></div>
+                      <span style="font-size:0.75rem; color:var(--text-muted);">${p.mastery}% (${p.successCount}✓/${p.failCount}✗)</span>
+                    </td>
+                    <td>
+                      <button class="btn btn-secondary btn-sm" onclick="editItem('${item.id}')">Éditer</button>
+                      <button class="btn btn-secondary btn-sm" style="color:var(--primary);" onclick="deleteItem('${item.id}')">Suppr.</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAddModal() {
+      const type = prompt('Type (kanji ou vocab) :', 'vocab');
+      if (!type) return;
+      const char = prompt('Caractère ou mot japonais :');
+      if (!char) return;
+      const readingsRaw = prompt('Lectures en hiragana/katakana (séparées par des virgules) :') || '';
+      const meaning = prompt('Signification en français :') || '';
+      const example = prompt('Exemple (optionnel) :') || '';
+
+      const newItem = {
+        id: (type === 'kanji' ? 'k_' : 'v_') + Date.now(),
+        type: type === 'kanji' ? 'kanji' : 'vocab',
+        char: char.trim(),
+        readings: readingsRaw.split(',').map(s => s.trim()).filter(Boolean),
+        meaning: meaning.trim(),
+        example: example.trim(),
+        needsVerification: false
+      };
+      state.items.unshift(newItem);
+      enqueueSync({ kind: 'UPSERT_ITEM', item: newItem });
+      render();
+    }
+
+    function editItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const readingsRaw = prompt(`Lectures pour ${item.char} (séparées par des virgules) :`, (item.readings || []).join(', '));
+      if (readingsRaw === null) return;
+      const meaning = prompt(`Signification française pour ${item.char} :`, item.meaning);
+      if (meaning === null) return;
+
+      item.readings = readingsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      item.meaning = meaning.trim();
+      item.needsVerification = false;
+      enqueueSync({ kind: 'UPSERT_ITEM', item });
+      render();
+    }
+
+    function deleteItem(id) {
+      if (!confirm('Supprimer cet élément ?')) return;
+      const item = state.items.find(i => i.id === id);
+      state.items = state.items.filter(i => i.id !== id);
+      enqueueSync({ kind: 'DELETE_ITEM', itemId: id, itemType: item ? item.type : 'vocab' });
+      render();
+    }
+
+    // --- VUE 6 : STATISTIQUES ---
+    function renderStats(el) {
+      const allProgress = Object.entries(state.progress);
+      const totalSuccess = allProgress.reduce((s, [, p]) => s + (p.successCount || 0), 0);
+      const totalFail = allProgress.reduce((s, [, p]) => s + (p.failCount || 0), 0);
+      const rate = totalSuccess + totalFail > 0 ? Math.round((totalSuccess / (totalSuccess + totalFail)) * 100) : 0;
+
+      const hardest = state.items
+        .map(item => ({ item, p: getProgress(item.id) }))
+        .filter(x => x.p.failCount > 0)
+        .sort((a, b) => b.p.failCount - a.p.failCount)
+        .slice(0, 6);
+
+      el.innerHTML = `
+        <div class="grid-4">
+          <div class="card"><h3>Taux de réussite global</h3><div class="stat-val" style="color:var(--emerald);">${rate}%</div></div>
+          <div class="card"><h3>Réponses correctes</h3><div class="stat-val">${totalSuccess}</div></div>
+          <div class="card"><h3>Erreurs enregistrées</h3><div class="stat-val" style="color:var(--primary);">${totalFail}</div></div>
+          <div class="card"><h3>Jours actifs</h3><div class="stat-val" style="color:var(--indigo);">${state.historyLog.length}</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>⚠️ Éléments les plus difficiles</h2>
+            ${hardest.length === 0 ? '<p style="color:var(--text-muted);">Aucune erreur enregistrée pour le moment.</p>' : `
+              <table style="margin-top:10px;">
+                <thead><tr><th>Élément</th><th>Sens</th><th>Échecs</th><th>Maîtrise</th></tr></thead>
+                <tbody>
+                  ${hardest.map(({ item, p }) => `
+                    <tr>
+                      <td class="jp" style="font-weight:700; font-size:1.1rem;">${item.char}</td>
+                      <td>${item.meaning}</td>
+                      <td style="color:var(--primary); font-weight:700;">${p.failCount}</td>
+                      <td>${p.mastery}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `}
+          </div>
+
+          <div class="card">
+            <h2>📅 Historique des révisions</h2>
+            ${state.historyLog.length === 0 ? '<p style="color:var(--text-muted);">Aucune session enregistrée aujourd’hui.</p>' : `
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                ${state.historyLog.slice(-7).reverse().map(d => `
+                  <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface-alt); border-radius:8px;">
+                    <span>${d.date}</span>
+                    <strong>${d.count} révisions (${Math.round((d.success / Math.max(1, d.count)) * 100)}% réussite)</strong>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VUE 7 : PARAMÈTRES & SYNCHRONISATION ---
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <h2>🔄 Synchronisation Serveur Central</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:14px;">
+              Renseignez la même adresse serveur et le même identifiant sur votre PC Windows, votre tablette et votre téléphone.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <label style="font-size:0.85rem; font-weight:600;">URL du serveur local</label>
+                <input type="text" id="cfg-url" value="${state.serverUrl}" />
+              </div>
+              <div>
+                <label style="font-size:0.85rem; font-weight:600;">Identifiant de profil commun</label>
+                <input type="text" id="cfg-user" value="${state.userId}" />
+              </div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">
+                ID de cet appareil : <code>${state.deviceId}</code><br/>
+                Dernière synchro : ${state.lastSync ? new Date(state.lastSync).toLocaleString('fr-FR') : 'Jamais'}<br/>
+                Modifications locales en attente : <strong>${state.outbox.length}</strong>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" onclick="saveSyncSettings()">Enregistrer & Synchroniser</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>💾 Sauvegarde & Restauration Locale</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:14px;">
+              Exportez l'intégralité de vos fiches et de votre progression SRS au format JSON.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="exportBackup()">⬇️ Exporter sauvegarde (.json)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                ⬆️ Importer sauvegarde (.json)
+                <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSyncSettings() {
+      state.serverUrl = document.getElementById('cfg-url').value.trim();
+      state.userId = document.getElementById('cfg-user').value.trim() || 'default';
+      saveState();
+      triggerSync();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nihongo-n4-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.items && imported.progress) {
+            state = { ...state, ...imported };
+            saveState();
+            render();
+            alert('Sauvegarde restaurée avec succès !');
+          }
+        } catch (err) {
+          alert('Fichier JSON invalide.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Enregistrement du Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    // Lancement initial
+    render();
+    if (isOnline) triggerSync();
+  </script>
+</body>
+</html>
