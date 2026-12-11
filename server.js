@@ -169,6 +169,113 @@ app.post('/api/sync', (req, res) => {
   });
 });
 
+const crypto = require("crypto");
+
+// Exemple avec express.json({ limit: "5mb" }) déjà activé sur ton app
+app.post("/api/import", (req, res) => {
+  try {
+    const userId = req.body.user_id || req.query.user_id || "default";
+    const replaceExisting = Boolean(req.body.replace);
+    const raw = req.body.data;
+
+    if (!raw) {
+      return res.status(400).json({ error: "Aucune donnée JSON reçue." });
+    }
+
+    const entries = Array.isArray(raw)
+      ? raw
+      : [
+          ...(Array.isArray(raw.kanji)
+            ? raw.kanji.map((x) => ({ ...x, type: x.type || "kanji" }))
+            : []),
+          ...(Array.isArray(raw.vocab)
+            ? raw.vocab.map((x) => ({ ...x, type: x.type || "vocab" }))
+            : []),
+        ];
+
+    if (entries.length === 0) {
+      return res.status(400).json({ error: "Aucune entrée valide trouvée dans le JSON." });
+    }
+
+    const now = Date.now();
+
+    // Version transactionnelle (adaptable à better-sqlite3 ou sqlite3)
+    if (typeof db.transaction === "function") {
+      const insert = db.prepare(`
+        INSERT OR REPLACE INTO items (user_id, id, type, data_json, updated_at, deleted_at)
+        VALUES (?, ?, ?, ?, ?, NULL)
+      `);
+
+      const tx = db.transaction(() => {
+        if (replaceExisting) {
+          db.prepare("DELETE FROM items WHERE user_id = ?").run(userId);
+        }
+        for (const item of entries) {
+          const type = item.type || "vocab";
+          const japanese = item.japanese ?? "";
+          const id =
+            item.id ||
+            `${type}_${crypto
+              .createHash("sha1")
+              .update(`${type}:${japanese}`)
+              .digest("hex")
+              .slice(0, 12)}`;
+
+          const payload =
+            item.data_json && typeof item.data_json === "object"
+              ? item.data_json
+              : {
+                  japanese,
+                  reading: item.reading ?? "",
+                  meaning: item.meaning ?? "",
+                };
+
+          insert.run(userId, id, type, JSON.stringify(payload), now);
+        }
+      });
+
+      tx();
+    } else {
+      db.serialize(() => {
+        if (replaceExisting) {
+          db.run("DELETE FROM items WHERE user_id = ?", [userId]);
+        }
+        const stmt = db.prepare(`
+          INSERT OR REPLACE INTO items (user_id, id, type, data_json, updated_at, deleted_at)
+          VALUES (?, ?, ?, ?, ?, NULL)
+        `);
+        for (const item of entries) {
+          const type = item.type || "vocab";
+          const japanese = item.japanese ?? "";
+          const id =
+            item.id ||
+            `${type}_${crypto
+              .createHash("sha1")
+              .update(`${type}:${japanese}`)
+              .digest("hex")
+              .slice(0, 12)}`;
+          const payload =
+            item.data_json && typeof item.data_json === "object"
+              ? item.data_json
+              : {
+                  japanese,
+                  reading: item.reading ?? "",
+                  meaning: item.meaning ?? "",
+                };
+          stmt.run(userId, id, type, JSON.stringify(payload), now);
+        }
+        stmt.finalize();
+      });
+    }
+
+    res.json({ ok: true, imported: entries.length, replaced: replaceExisting });
+  } catch (err) {
+    console.error("Erreur import JSON:", err);
+    res.status(500).json({ error: err.message || "Erreur interne lors de l'import." });
+  }
+});
+
+
 // Fallback SPA
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));

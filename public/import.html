@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Import JSON — Nihongo N4</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
+    textarea { width: 100%; height: 240px; background: #1c1c1e; color: #fff; border: 1px solid #333; border-radius: 8px; padding: 0.75rem; font-family: monospace; }
+    .row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+    button { padding: 0.65rem 1.2rem; border: 0; border-radius: 8px; background: #e11d48; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    #status { margin-top: 1rem; padding: 0.75rem; border-radius: 8px; background: #1c1c1e; }
+  </style>
+</head>
+<body>
+  <h1>Importer des données JSON</h1>
+
+  <div class="row">
+    <input type="file" id="fileInput" accept=".json,application/json" />
+    <label>
+      User ID :
+      <input type="text" id="userId" value="default" />
+    </label>
+    <label>
+      <input type="checkbox" id="replaceExisting" checked />
+      Remplacer les anciennes cartes de cet utilisateur
+    </label>
+  </div>
+
+  <textarea id="jsonArea" placeholder='Colle ici ton JSON ou charge un fichier .json...'></textarea>
+
+  <div class="row">
+    <button id="importBtn" type="button">Importer dans la base</button>
+  </div>
+
+  <div id="status">En attente d'un JSON...</div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const jsonArea = document.getElementById("jsonArea");
+    const importBtn = document.getElementById("importBtn");
+    const statusBox = document.getElementById("status");
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      jsonArea.value = await file.text();
+      statusBox.textContent = `Fichier chargé : ${file.name}`;
+    });
+
+    importBtn.addEventListener("click", async () => {
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonArea.value);
+      } catch (err) {
+        statusBox.textContent = "JSON invalide : " + err.message;
+        return;
+      }
+
+      statusBox.textContent = "Import en cours...";
+      try {
+        const res = await fetch("/api/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: document.getElementById("userId").value.trim() || "default",
+            replace: document.getElementById("replaceExisting").checked,
+            data: parsed,
+          }),
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          statusBox.textContent = "Erreur : " + (result.error || res.status);
+          return;
+        }
+        statusBox.textContent = `Succès : ${result.imported} entrées importées${result.replaced ? " (anciennes remplacées)" : ""}.`;
+      } catch (err) {
+        statusBox.textContent = "Erreur réseau : " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

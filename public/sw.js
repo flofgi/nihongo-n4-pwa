@@ -1,7 +1,8 @@
-const CACHE_NAME = 'nihongo-n4-pwa-v1';
+const CACHE_NAME = 'nihongo-n4-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
+  './import.html',
   './manifest.json',
   './icon.svg'
 ];
