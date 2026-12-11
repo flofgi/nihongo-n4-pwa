@@ -1,8 +1,7 @@
-cat <<'EOF' > ~/nihongo-pwa/auto-update.sh
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd /home/flofgi/nihongo-pwa
+cd /home/flofgi/nihongo-n4-pwa
 git fetch origin main
 
 LOCAL_HASH=$(git rev-parse HEAD)
@@ -14,5 +13,3 @@ if [ "$LOCAL_HASH" != "$REMOTE_HASH" ]; then
   docker-compose up -d --build
   docker image prune -f
 fi
-EOF
-chmod +x ~/nihongo-pwa/auto-update.sh
