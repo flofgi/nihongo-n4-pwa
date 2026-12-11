@@ -191,7 +191,14 @@ function evaluateDrawing(char) {
 function renderReview() {
   const el = document.getElementById('app-content');
   const due = getDueItems();
-  const pool = due.length > 0 ? due : state.items.filter(i => state.progress[i.id]);
+  const seenItems = state.items.filter(i => state.progress[i.id]);
+
+  // Si 0 ou 1 seule carte due, on complète avec les autres cartes déjà vues pour éviter la boucle
+  let pool = due;
+  if (pool.length <= 1) {
+    const extra = seenItems.filter(i => !pool.some(d => d.id === i.id));
+    pool = [...pool, ...extra];
+  }
 
   if (pool.length === 0) {
     el.innerHTML = `
@@ -205,22 +212,23 @@ function renderReview() {
   }
 
   if (!currentQuiz || !pool.some(i => i.id === currentQuiz.item.id)) {
-    const underCap = pool.filter(i => (sessionItemCounts[i.id] || 0) < 3);
-    let candidates = underCap.length > 0 ? underCap : pool;
+    let candidates = pool.filter(i => (sessionItemCounts[i.id] || 0) < 3);
+
+    // Si toutes les cartes du pool ont atteint 3 passages, on réinitialise les compteurs de session
+    if (candidates.length === 0) {
+      sessionItemCounts = {};
+      candidates = [...pool];
+    }
 
     if (candidates.length > 1 && lastReviewedItemId) {
       const withoutLast = candidates.filter(i => i.id !== lastReviewedItemId);
       if (withoutLast.length > 0) candidates = withoutLast;
     }
 
-    candidates = [...candidates].sort((a, b) => {
-      const ca = sessionItemCounts[a.id] || 0;
-      const cb = sessionItemCounts[b.id] || 0;
-      if (ca !== cb) return ca - cb;
-      return Math.random() - 0.5;
-    });
+    const minCount = Math.min(...candidates.map(i => sessionItemCounts[i.id] || 0));
+    const leastSeen = candidates.filter(i => (sessionItemCounts[i.id] || 0) === minCount);
+    const nextItem = leastSeen[Math.floor(Math.random() * leastSeen.length)] || pool[0];
 
-    const nextItem = candidates[0] || pool[0];
     sessionItemCounts[nextItem.id] = (sessionItemCounts[nextItem.id] || 0) + 1;
     if (typeof saveSessionCounts === 'function') {
       saveSessionCounts(sessionItemCounts);
