@@ -3,7 +3,7 @@ let learnIndex = 0;
 
 function completeLearnItem(id) {
   if (!state.progress[id]) {
-    recordReview(id, 3, 'discovery');
+    recordReview(id, 1, 'discovery');
   }
   if (learnIndex < learnBatch.length - 1) {
     learnIndex++;

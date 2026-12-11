@@ -286,3 +286,15 @@ function initShell(activePage) {
   onPageRender();
   if (isOnline) triggerSync(true);
 }
+
+function loadSessionCounts() {
+  try {
+    return JSON.parse(sessionStorage.getItem('nihongo_session_counts') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveSessionCounts(counts) {
+  sessionStorage.setItem('nihongo_session_counts', JSON.stringify(counts));
+}

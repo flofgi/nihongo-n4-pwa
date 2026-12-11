@@ -1,8 +1,8 @@
 let currentQuiz = null;
 let quizRevealed = false;
 let quizFeedback = '';
-let lastReviewedItemId = null;
-let sessionItemCounts = {};
+let lastReviewedItemId = sessionStorage.getItem('nihongo_last_reviewed_id') || null;
+let sessionItemCounts = typeof loadSessionCounts === 'function' ? loadSessionCounts() : {};
 let sessionItemLastMode = {};
 let showGhost = false;
 
@@ -72,6 +72,7 @@ function checkTextAnswer() {
 
 function finishReview(quality) {
   lastReviewedItemId = currentQuiz.item.id;
+  sessionStorage.setItem('nihongo_last_reviewed_id', lastReviewedItemId);
   recordReview(currentQuiz.item.id, quality, currentQuiz.mode);
   currentQuiz = null;
   renderReview();
@@ -221,6 +222,9 @@ function renderReview() {
 
     const nextItem = candidates[0] || pool[0];
     sessionItemCounts[nextItem.id] = (sessionItemCounts[nextItem.id] || 0) + 1;
+    if (typeof saveSessionCounts === 'function') {
+      saveSessionCounts(sessionItemCounts);
+    }
 
     currentQuiz = buildExercise(nextItem);
     quizRevealed = false;
