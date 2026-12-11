@@ -1154,19 +1154,79 @@
           </div>
 
           <div class="card">
-            <h2>💾 Sauvegarde Locale</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <h2>💾 Import & Sauvegarde Serveur</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:14px;">
+              Importez un fichier <code>.json</code> pour l'envoyer directement sur le serveur et le partager avec tous vos appareils.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
               <button class="btn btn-secondary" onclick="exportBackup()">⬇️ Exporter (.json)</button>
               <label class="btn btn-secondary" style="cursor:pointer;">
                 ⬆️ Importer (.json)
                 <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
               </label>
             </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+            <h2 style="color:var(--primary);">🗑️ Réinitialiser les données</h2>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:12px;">
+              Supprime les données sur le serveur et sur cet appareil pour le profil <strong>${state.userId}</strong>.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="resetServerData(false)">
+                Effacer uniquement la progression
+              </button>
+              <button class="btn btn-primary" onclick="resetServerData(true)">
+                Tout supprimer (cartes + progression)
+              </button>
+            </div>
           </div>
         </div>
       `;
     }
 
+    async function resetServerData(deleteItems) {
+      const msg = deleteItems
+        ? `Supprimer TOUTES les cartes ET toute la progression SRS pour « ${state.userId} » (serveur + local) ?`
+        : `Effacer uniquement votre progression SRS et l'historique d'entraînement pour « ${state.userId} » ?`;
+      if (!confirm(msg)) return;
+
+      try {
+        const res = await fetch(`${state.serverUrl.replace(/\/$/, '')}/api/reset-training`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: state.userId,
+            deleteItems: Boolean(deleteItems)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Erreur HTTP ${res.status}`);
+        }
+
+        if (deleteItems) {
+          state.items = [];
+        }
+        state.progress = {};
+        state.outbox = [];
+        state.historyLog = [];
+        state.lastSync = 0;
+        currentQuiz = null;
+        learnBatch = [];
+        saveState();
+        render();
+
+        alert(
+          deleteItems
+            ? 'Toutes les cartes et données d’entraînement ont été supprimées.'
+            : 'Toute la progression d’entraînement a été remise à zéro.'
+        );
+      } catch (err) {
+        alert(`Erreur lors de la suppression : ${err.message}`);
+      }
+    }
+    
     function saveSyncSettings() {
       state.serverUrl = document.getElementById('cfg-url').value.trim();
       state.userId = document.getElementById('cfg-user').value.trim() || 'default';
@@ -1182,25 +1242,88 @@
       a.click();
     }
 
-    function importBackup(event) {
+    async function importBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (imported.items && imported.progress) {
-            imported.items = imported.items.map(normItem);
-            state = { ...state, ...imported };
-            saveState();
-            render();
-            alert('Sauvegarde restaurée !');
+      event.target.value = '';
+
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+
+        // Cas 1 : sauvegarde complète de l'application ({ items, progress, outbox, historyLog })
+        if (imported && Array.isArray(imported.items)) {
+          const normalizedItems = imported.items.map(normItem);
+          const importRes = await fetch(`${state.serverUrl.replace(/\/$/, '')}/api/import`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: state.userId,
+              replace: true,
+              data: normalizedItems
+            })
+          });
+          const importData = await importRes.json();
+          if (!importRes.ok) {
+            throw new Error(importData.error || `Erreur HTTP ${importRes.status}`);
           }
-        } catch (err) {
-          alert('Fichier JSON invalide.');
+
+          state.items = normalizedItems;
+          if (imported.progress && typeof imported.progress === 'object') {
+            state.progress = imported.progress;
+          }
+          if (Array.isArray(imported.historyLog)) {
+            state.historyLog = imported.historyLog;
+          }
+
+          // Pousse la progression et les révisions vers /api/sync si présentes
+          const progressOutbox = Object.entries(state.progress || {}).map(([itemId, prog]) => ({
+            kind: 'REVIEW',
+            timestamp: prog?.lastReviewed || Date.now(),
+            review: {
+              reviewId: `${state.deviceId}_restore_${itemId}_${Date.now()}`,
+              itemId,
+              quality: 3,
+              mode: 'restore'
+            },
+            progress: prog
+          }));
+
+          state.outbox = [
+            ...(Array.isArray(imported.outbox) ? imported.outbox : []),
+            ...progressOutbox
+          ];
+          state.lastSync = 0;
+          saveState();
+          await triggerSync(true);
+          alert(`Sauvegarde envoyée sur le serveur (${importData.imported || normalizedItems.length} cartes) !`);
+          return;
         }
-      };
-      reader.readAsText(file);
+
+        // Cas 2 : fichier JSON de cours ({ kanji: [...], vocab: [...] } ou [...])
+        const importRes = await fetch(`${state.serverUrl.replace(/\/$/, '')}/api/import`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: state.userId,
+            replace: true,
+            data: imported
+          })
+        });
+        const importData = await importRes.json();
+        if (!importRes.ok) {
+          throw new Error(importData.error || `Erreur HTTP ${importRes.status}`);
+        }
+
+        state.items = [];
+        state.progress = {};
+        state.lastSync = 0;
+        saveState();
+        await triggerSync(true);
+        alert(`Données JSON envoyées sur le serveur (${importData.imported} cartes) !`);
+      } catch (err) {
+        alert(`Erreur lors de l'import : ${err.message}`);
+      }
     }
 
     if ('serviceWorker' in navigator) {
