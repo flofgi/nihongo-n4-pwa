@@ -275,6 +275,37 @@ app.post("/api/import", (req, res) => {
   }
 });
 
+app.post('/api/reset-training', (req, res) => {
+  try {
+    const userId = req.body?.userId || req.body?.user_id || req.query?.userId || 'default';
+
+    if (typeof db.transaction === 'function') {
+      const resetTx = db.transaction((uid) => {
+        const logsInfo = db.prepare('DELETE FROM review_logs WHERE user_id = ?').run(uid);
+        const srsInfo = db.prepare('DELETE FROM srs_progress WHERE user_id = ?').run(uid);
+        return {
+          deletedLogs: logsInfo.changes ?? 0,
+          deletedSrs: srsInfo.changes ?? 0,
+        };
+      });
+      const result = resetTx(userId);
+      return res.json({ ok: true, userId, ...result });
+    }
+
+    db.serialize(() => {
+      db.run('DELETE FROM review_logs WHERE user_id = ?', [userId]);
+      db.run('DELETE FROM srs_progress WHERE user_id = ?', [userId], function (err) {
+        if (err) {
+          return res.status(500).json({ error: err.message });
+        }
+        return res.json({ ok: true, userId });
+      });
+    });
+  } catch (err) {
+    console.error('Erreur reset entraînement:', err);
+    res.status(500).json({ error: err.message || 'Erreur interne' });
+  }
+});
 
 // Fallback SPA
 app.get('*', (req, res) => {
