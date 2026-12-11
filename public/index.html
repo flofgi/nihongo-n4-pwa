@@ -419,21 +419,23 @@
       });
     }
 
-    function getDueItems() {
-      const now = Date.now();
-      return state.items
-        .filter(item => {
-          const p = state.progress[item.id];
-          return p && p.nextReview <= now;
-        })
-        .sort((a, b) => {
-          const pa = getProgress(a.id);
-          const pb = getProgress(b.id);
-          const scoreA = (pa.failCount * 10) + ((now - pa.nextReview) / 3600000);
-          const scoreB = (pb.failCount * 10) + ((now - pb.nextReview) / 3600000);
-          return scoreB - scoreA;
-        });
-    }
+  function getDueItems() {
+  const now = Date.now();
+  return state.items
+    .filter(item => {
+      const p = state.progress[item.id];
+      return p && p.nextReview <= now;
+    })
+    .sort((a, b) => {
+      const pa = getProgress(a.id);
+      const pb = getProgress(b.id);
+      const overdueA = (now - pa.nextReview) / 60000;
+      const overdueB = (now - pb.nextReview) / 60000;
+      const scoreA = overdueA + (pa.failCount * 15) - (pa.reps * 5);
+      const scoreB = overdueB + (pb.failCount * 15) - (pb.reps * 5);
+      return scoreB - scoreA;
+    });
+}
 
     function getNewItems() {
       return state.items.filter(item => !state.progress[item.id]);
@@ -653,7 +655,11 @@
       }
 
       if (!currentQuiz || !pool.some(i => i.id === currentQuiz.item.id)) {
-        currentQuiz = buildExercise(pool[0]);
+        const candidates = pool.length > 1 && lastReviewedItemId
+          ? pool.filter(i => i.id !== lastReviewedItemId)
+          : pool;
+        const nextItem = candidates[0] || pool[0];
+        currentQuiz = buildExercise(nextItem);
         quizRevealed = false;
         quizFeedback = '';
       }
@@ -728,7 +734,6 @@
         document.getElementById('quiz-text-input').focus();
       }
     }
-
     function checkOptionAnswer(selected) {
       quizRevealed = true;
       const ok = selected === currentQuiz.answer;
@@ -751,10 +756,11 @@
     }
 
     function finishReview(quality) {
-      recordReview(currentQuiz.item.id, quality, currentQuiz.mode);
-      currentQuiz = null;
-      render();
-    }
+  lastReviewedItemId = currentQuiz.item.id;
+  recordReview(currentQuiz.item.id, quality, currentQuiz.mode);
+  currentQuiz = null;
+  render();
+}
 
     let selectedKanjiId = '';
     let showGhost = true;
