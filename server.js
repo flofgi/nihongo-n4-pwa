@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const crypto = require('crypto');
 const Database = require('better-sqlite3');
 
 const app = express();
@@ -119,7 +120,6 @@ app.post('/api/sync', (req, res) => {
           device_id: deviceId
         });
 
-        // Fusion intelligente SRS : cumule les compteurs si révisions concurrentes
         const existing = getSrsStmt.get(userId, r.itemId);
         let merged = evt.progress || {};
         if (existing) {
@@ -149,7 +149,6 @@ app.post('/api/sync', (req, res) => {
 
   runSync();
 
-  // Renvoyer toutes les modifications survenues depuis lastSync
   const items = db.prepare(`SELECT id, type, data_json, updated_at, deleted_at FROM items WHERE user_id = ? AND updated_at > ?`).all(userId, lastSync);
   const progress = db.prepare(`SELECT item_id, progress_json, updated_at FROM srs_progress WHERE user_id = ? AND updated_at > ?`).all(userId, lastSync);
   const stats = db.prepare(`SELECT COUNT(*) as totalLogs FROM review_logs WHERE user_id = ?`).get(userId);
@@ -158,6 +157,8 @@ app.post('/api/sync', (req, res) => {
     serverTime: serverNow,
     items: items.map(row => ({
       ...JSON.parse(row.data_json),
+      id: row.id,
+      type: row.type,
       updatedAt: row.updated_at,
       deletedAt: row.deleted_at
     })),
@@ -169,138 +170,103 @@ app.post('/api/sync', (req, res) => {
   });
 });
 
-const crypto = require("crypto");
-
-// Exemple avec express.json({ limit: "5mb" }) déjà activé sur ton app
-app.post("/api/import", (req, res) => {
+// Import JSON dans la base centrale
+app.post('/api/import', (req, res) => {
   try {
-    const userId = req.body.user_id || req.query.user_id || "default";
+    const userId = req.body.user_id || req.query.user_id || 'default';
     const replaceExisting = Boolean(req.body.replace);
     const raw = req.body.data;
 
     if (!raw) {
-      return res.status(400).json({ error: "Aucune donnée JSON reçue." });
+      return res.status(400).json({ error: 'Aucune donnée JSON reçue.' });
     }
 
     const entries = Array.isArray(raw)
       ? raw
       : [
           ...(Array.isArray(raw.kanji)
-            ? raw.kanji.map((x) => ({ ...x, type: x.type || "kanji" }))
+            ? raw.kanji.map((x) => ({ ...x, type: x.type || 'kanji' }))
             : []),
           ...(Array.isArray(raw.vocab)
-            ? raw.vocab.map((x) => ({ ...x, type: x.type || "vocab" }))
+            ? raw.vocab.map((x) => ({ ...x, type: x.type || 'vocab' }))
             : []),
         ];
 
     if (entries.length === 0) {
-      return res.status(400).json({ error: "Aucune entrée valide trouvée dans le JSON." });
+      return res.status(400).json({ error: 'Aucune entrée valide trouvée dans le JSON.' });
     }
 
     const now = Date.now();
+    const insert = db.prepare(`
+      INSERT OR REPLACE INTO items (user_id, id, type, data_json, updated_at, deleted_at)
+      VALUES (?, ?, ?, ?, ?, NULL)
+    `);
 
-    // Version transactionnelle (adaptable à better-sqlite3 ou sqlite3)
-    if (typeof db.transaction === "function") {
-      const insert = db.prepare(`
-        INSERT OR REPLACE INTO items (user_id, id, type, data_json, updated_at, deleted_at)
-        VALUES (?, ?, ?, ?, ?, NULL)
-      `);
+    const tx = db.transaction(() => {
+      if (replaceExisting) {
+        db.prepare('DELETE FROM items WHERE user_id = ?').run(userId);
+      }
+      for (const item of entries) {
+        const type = item.type || 'vocab';
+        const japanese = item.japanese || item.char || '';
+        const readings = Array.isArray(item.readings)
+          ? item.readings
+          : (item.reading ? String(item.reading).split(/[・,;/]/).map(s => s.trim()).filter(Boolean) : []);
+        const id =
+          item.id ||
+          `${type}_${crypto
+            .createHash('sha1')
+            .update(`${type}:${japanese}`)
+            .digest('hex')
+            .slice(0, 12)}`;
 
-      const tx = db.transaction(() => {
-        if (replaceExisting) {
-          db.prepare("DELETE FROM items WHERE user_id = ?").run(userId);
-        }
-        for (const item of entries) {
-          const type = item.type || "vocab";
-          const japanese = item.japanese ?? "";
-          const id =
-            item.id ||
-            `${type}_${crypto
-              .createHash("sha1")
-              .update(`${type}:${japanese}`)
-              .digest("hex")
-              .slice(0, 12)}`;
+        const payload =
+          item.data_json && typeof item.data_json === 'object'
+            ? item.data_json
+            : {
+                id,
+                type,
+                japanese,
+                char: japanese,
+                reading: item.reading ?? readings.join('・'),
+                readings,
+                meaning: item.meaning ?? '',
+                example: item.example ?? '',
+              };
 
-          const payload =
-            item.data_json && typeof item.data_json === "object"
-              ? item.data_json
-              : {
-                  japanese,
-                  reading: item.reading ?? "",
-                  meaning: item.meaning ?? "",
-                };
+        insert.run(userId, id, type, JSON.stringify(payload), now);
+      }
+    });
 
-          insert.run(userId, id, type, JSON.stringify(payload), now);
-        }
-      });
-
-      tx();
-    } else {
-      db.serialize(() => {
-        if (replaceExisting) {
-          db.run("DELETE FROM items WHERE user_id = ?", [userId]);
-        }
-        const stmt = db.prepare(`
-          INSERT OR REPLACE INTO items (user_id, id, type, data_json, updated_at, deleted_at)
-          VALUES (?, ?, ?, ?, ?, NULL)
-        `);
-        for (const item of entries) {
-          const type = item.type || "vocab";
-          const japanese = item.japanese ?? "";
-          const id =
-            item.id ||
-            `${type}_${crypto
-              .createHash("sha1")
-              .update(`${type}:${japanese}`)
-              .digest("hex")
-              .slice(0, 12)}`;
-          const payload =
-            item.data_json && typeof item.data_json === "object"
-              ? item.data_json
-              : {
-                  japanese,
-                  reading: item.reading ?? "",
-                  meaning: item.meaning ?? "",
-                };
-          stmt.run(userId, id, type, JSON.stringify(payload), now);
-        }
-        stmt.finalize();
-      });
-    }
-
+    tx();
     res.json({ ok: true, imported: entries.length, replaced: replaceExisting });
   } catch (err) {
-    console.error("Erreur import JSON:", err);
+    console.error('Erreur import JSON:', err);
     res.status(500).json({ error: err.message || "Erreur interne lors de l'import." });
   }
 });
 
+// Réinitialisation entraînement (et cartes si deleteItems=true)
 app.post('/api/reset-training', (req, res) => {
   try {
     const userId = req.body?.userId || req.body?.user_id || req.query?.userId || 'default';
+    const deleteItems = Boolean(req.body?.deleteItems);
 
-    if (typeof db.transaction === 'function') {
-      const resetTx = db.transaction((uid) => {
-        const logsInfo = db.prepare('DELETE FROM review_logs WHERE user_id = ?').run(uid);
-        const srsInfo = db.prepare('DELETE FROM srs_progress WHERE user_id = ?').run(uid);
-        return {
-          deletedLogs: logsInfo.changes ?? 0,
-          deletedSrs: srsInfo.changes ?? 0,
-        };
-      });
-      const result = resetTx(userId);
-      return res.json({ ok: true, userId, ...result });
-    }
-
-    db.serialize(() => {
-      db.run('DELETE FROM review_logs WHERE user_id = ?', [userId]);
-      db.run('DELETE FROM srs_progress WHERE user_id = ?', [userId], function (err) {
-        if (err) {
-          return res.status(500).json({ error: err.message });
-        }
-        return res.json({ ok: true, userId });
-      });
+    const resetTx = db.transaction((uid) => {
+      const logsInfo = db.prepare('DELETE FROM review_logs WHERE user_id = ?').run(uid);
+      const srsInfo = db.prepare('DELETE FROM srs_progress WHERE user_id = ?').run(uid);
+      const itemsInfo = deleteItems
+        ? db.prepare('DELETE FROM items WHERE user_id = ?').run(uid)
+        : { changes: 0 };
+      return {
+        deletedLogs: logsInfo.changes ?? 0,
+        deletedSrs: srsInfo.changes ?? 0,
+        deletedItems: itemsInfo.changes ?? 0,
+      };
     });
+
+    const result = resetTx(userId);
+    return res.json({ ok: true, userId, ...result });
   } catch (err) {
     console.error('Erreur reset entraînement:', err);
     res.status(500).json({ error: err.message || 'Erreur interne' });

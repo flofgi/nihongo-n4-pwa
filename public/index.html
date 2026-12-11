@@ -28,7 +28,11 @@
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
       --jp-font: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -42,36 +46,39 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 30;
+      max-width: 100%;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; min-width: 0; }
+    .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-badge {
-      background: var(--primary); color: #fff; width: 34px; height: 34px;
+      background: var(--primary); color: #fff; width: 34px; height: 34px; flex-shrink: 0;
       border-radius: 10px; display: grid; place-items: center; font-family: var(--jp-font); font-size: 1.2rem;
     }
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
       border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface-alt);
+      border: 1px solid var(--border); background: var(--surface-alt); white-space: nowrap;
     }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
     .status-pill.offline .status-dot { background: var(--amber); }
-    .layout { display: flex; flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .layout { display: flex; flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; min-width: 0; }
     nav.sidebar {
-      width: 230px; background: var(--surface); border-right: 1px solid var(--border);
+      width: 230px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border);
       padding: 16px 12px; display: flex; flex-direction: column; gap: 6px;
     }
     .nav-btn {
       display: flex; align-items: center; gap: 10px; padding: 11px 14px;
       border: none; background: transparent; border-radius: 10px;
       color: var(--text-muted); font-weight: 600; font-size: 0.92rem;
-      cursor: pointer; text-align: left; transition: 0.15s;
+      cursor: pointer; text-align: left; transition: 0.15s; text-decoration: none;
     }
     .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
     .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
@@ -79,27 +86,35 @@
       margin-left: auto; background: var(--primary); color: #fff;
       font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
     }
-    main { flex: 1; padding: 24px; padding-bottom: 90px; max-width: 100%; overflow-x: hidden; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    main {
+      flex: 1;
+      padding: 20px;
+      padding-bottom: 96px;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      max-width: 100%; min-width: 0; overflow-wrap: anywhere;
     }
-    .card h2 { font-size: 1.15rem; margin-bottom: 12px; }
-    .card h3 { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; }
-    .stat-val { font-size: 2rem; font-weight: 800; margin-top: 6px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    .card h3 { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 1.9rem; font-weight: 800; margin-top: 6px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
-      border: 1px solid transparent; cursor: pointer; transition: 0.15s;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s; text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { background: #e2e8f0; }
     .btn-indigo { background: var(--indigo); color: #fff; }
-    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
     .tag {
       display: inline-block; padding: 3px 8px; border-radius: 6px;
       font-size: 0.75rem; font-weight: 700;
@@ -109,55 +124,86 @@
     .tag-warn { background: var(--amber-soft); color: var(--amber); }
     .tag-ok { background: var(--emerald-soft); color: var(--emerald); }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 0.95rem; background: var(--surface); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
     .quiz-box { max-width: 640px; margin: 0 auto; text-align: center; }
-    .quiz-prompt { font-size: 3.2rem; font-weight: 800; margin: 18px 0; font-family: var(--jp-font); }
-    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .quiz-prompt { font-size: 2.8rem; font-weight: 800; margin: 16px 0; font-family: var(--jp-font); word-break: break-word; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .option-btn {
-      padding: 14px; border: 2px solid var(--border); border-radius: 12px;
-      background: var(--surface); font-size: 1rem; font-weight: 600; cursor: pointer;
+      padding: 12px; border: 2px solid var(--border); border-radius: 12px;
+      background: var(--surface); font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      word-break: break-word;
     }
     .option-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
     .option-btn.correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
     .option-btn.wrong { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-    .srs-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 20px; }
-    .srs-btn { padding: 10px 6px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.85rem; }
+    .srs-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+    .srs-btn { padding: 10px 4px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.82rem; }
     .canvas-wrap {
-      position: relative; width: 280px; height: 280px; margin: 14px auto;
+      position: relative; width: 260px; height: 260px; max-width: 100%; margin: 14px auto;
       border: 2px solid var(--border); border-radius: 16px; background: #fff;
       touch-action: none; overflow: hidden;
     }
     .canvas-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
     .progress-bar { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--emerald); transition: width 0.3s; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--text-muted); font-weight: 600; }
     .hidden { display: none !important; }
+
+    /* Menu latéral sur mobile via tiroir coulissant */
+    .menu-toggle {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
     @media (max-width: 768px) {
-      .layout { flex-direction: column; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      main { padding: 12px; padding-bottom: 28px; }
       nav.sidebar {
-        position: fixed; bottom: 0; left: 0; right: 0; width: 100%;
-        flex-direction: row; justify-content: space-around; padding: 6px 4px;
-        border-right: none; border-top: 1px solid var(--border); z-index: 40;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 240px;
+        max-width: 80vw;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        overflow-y: auto;
       }
-      .nav-btn { flex-direction: column; gap: 2px; padding: 6px; font-size: 0.7rem; align-items: center; }
-      .nav-badge { display: none; }
+      body.sidebar-open nav.sidebar { transform: translateX(0); }
+      body.sidebar-open .sidebar-backdrop { display: block; }
       .options-grid { grid-template-columns: 1fr; }
+      .srs-actions { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
   <header>
     <div class="brand">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
       <div class="brand-badge">漢</div>
       <span>Nihongo N4 Master</span>
     </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      <span id="outbox-indicator" style="font-size:0.8rem; color:var(--text-muted);"></span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="outbox-indicator" style="font-size:0.78rem; color:var(--text-muted);"></span>
       <button id="net-status" class="status-pill" onclick="triggerSync()" title="Cliquer pour synchroniser">
         <span class="status-dot"></span>
         <span id="net-label">En ligne</span>
@@ -180,151 +226,43 @@
   </div>
 
   <script>
-    // ==========================================
-    // 1. DONNÉES INITIALES EXTRAITES DE N4文法
-    // ==========================================
-    const INITIAL_ITEMS = [
-      // Kanji (extraits directement des diapositives N4文法)
-      { id: "k_01", type: "kanji", char: "宿", readings: ["しゅく"], meaning: "devoirs (dans 宿題)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: true },
-      { id: "k_02", type: "kanji", char: "題", readings: ["だい"], meaning: "devoirs (dans 宿題)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: true },
-      { id: "k_03", type: "kanji", char: "終", readings: ["お"], meaning: "finir (dans 終わらない)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: false },
-      { id: "k_04", type: "kanji", char: "読", readings: ["よ"], meaning: "lire (dans 読みます)", example: "読みます / 読まない", slide: 7, needsVerification: false },
-      { id: "k_05", type: "kanji", char: "行", readings: ["い"], meaning: "aller (dans 行きます)", example: "行きます / 行かない", slide: 7, needsVerification: false },
-      { id: "k_06", type: "kanji", char: "買", readings: [], meaning: "acheter (dans 買います)", example: "買います / 買わない", slide: 7, needsVerification: true },
-      { id: "k_07", type: "kanji", char: "食", readings: ["た"], meaning: "manger (dans 食べます)", example: "食べます / 食べない", slide: 8, needsVerification: false },
-      { id: "k_08", type: "kanji", char: "着", readings: ["き"], meaning: "porter / arriver", example: "着ます / 渋谷に着いた", slide: 8, needsVerification: true },
-      { id: "k_09", type: "kanji", char: "見", readings: [], meaning: "voir (dans 見ます)", example: "見ます / 見ない", slide: 8, needsVerification: true },
-      { id: "k_10", type: "kanji", char: "来", readings: ["き", "こ"], meaning: "venir (dans 来ます・来ない)", example: "来ます / 来ない", slide: 9, needsVerification: false },
-      { id: "k_11", type: "kanji", char: "待", readings: [], meaning: "attendre (dans 待ちます)", example: "待ちます / 待たない", slide: 10, needsVerification: true },
-      { id: "k_12", type: "kanji", char: "成", readings: ["せい"], meaning: "réussir (dans 成功)", example: "ダイエットがなかなか成功しない", slide: 14, needsVerification: true },
-      { id: "k_13", type: "kanji", char: "功", readings: ["こう"], meaning: "réussir (dans 成功)", example: "ダイエットがなかなか成功しない", slide: 14, needsVerification: true },
-      { id: "k_14", type: "kanji", char: "火", readings: ["ひ"], meaning: "feu", example: "ひがなかなかつかない", slide: 14, needsVerification: false },
-      { id: "k_15", type: "kanji", char: "起", readings: ["お"], meaning: "se lever (dans 起きます)", example: "こどもがなかなかおきない", slide: 14, needsVerification: false },
-      { id: "k_16", type: "kanji", char: "母", readings: ["はは"], meaning: "mère", example: "母からなかなかでんわが来ない", slide: 14, needsVerification: false },
-      { id: "k_17", type: "kanji", char: "忙", readings: ["いそが"], meaning: "occupé (dans 忙しい)", example: "わたしは忙しくて、なかなかりょこうできません", slide: 15, needsVerification: false },
-      { id: "k_18", type: "kanji", char: "眠", readings: ["ねむ"], meaning: "somnolent / avoir sommeil", example: "終わらないし、眠い", slide: 17, needsVerification: false },
-      { id: "k_19", type: "kanji", char: "早", readings: ["はや"], meaning: "tôt (dans 早く)", example: "はやく起きなさい", slide: 25, needsVerification: false },
-      { id: "k_20", type: "kanji", char: "野", readings: ["や"], meaning: "légumes (dans 野菜)", example: "野菜をたべなさい", slide: 25, needsVerification: true },
-      { id: "k_21", type: "kanji", char: "菜", readings: ["さい"], meaning: "légumes (dans 野菜)", example: "野菜をたべなさい", slide: 25, needsVerification: true },
-      { id: "k_22", type: "kanji", char: "先", readings: ["せん"], meaning: "professeur (dans 先生)", example: "先生の話を聞きなさい", slide: 25, needsVerification: true },
-      { id: "k_23", type: "kanji", char: "生", readings: ["せい", "い"], meaning: "professeur / vivre", example: "先生 / 生きている", slide: 25, needsVerification: true },
-      { id: "k_24", type: "kanji", char: "話", readings: ["はなし", "はな"], meaning: "parler / histoire", example: "先生の話を聞きなさい", slide: 25, needsVerification: false },
-      { id: "k_25", type: "kanji", char: "聞", readings: ["き"], meaning: "écouter / demander", example: "聞きなさい", slide: 25, needsVerification: false },
-      { id: "k_26", type: "kanji", char: "漢", readings: ["かん"], meaning: "kanji (dans 漢字)", example: "この漢字を書きなさい", slide: 25, needsVerification: true },
-      { id: "k_27", type: "kanji", char: "字", readings: ["じ"], meaning: "caractère (dans 漢字)", example: "この漢字を書きなさい", slide: 25, needsVerification: true },
-      { id: "k_28", type: "kanji", char: "書", readings: ["か"], meaning: "écrire (dans 書きます)", example: "書きなさい", slide: 25, needsVerification: false },
-      { id: "k_29", type: "kanji", char: "親", readings: ["おや"], meaning: "parents", example: "こどものとき、親になんといわれていましたか", slide: 26, needsVerification: false },
-      { id: "k_30", type: "kanji", char: "皿", readings: ["さら"], meaning: "assiette / vaisselle", example: "皿をあらいなさい", slide: 27, needsVerification: false },
-      { id: "k_31", type: "kanji", char: "手", readings: ["て"], meaning: "main", example: "手をあらいなさい", slide: 27, needsVerification: false },
-      { id: "k_32", type: "kanji", char: "写", readings: ["しゃ"], meaning: "photo (dans 写真)", example: "ここで写真をとらないで", slide: 35, needsVerification: true },
-      { id: "k_33", type: "kanji", char: "真", readings: ["しん"], meaning: "photo (dans 写真)", example: "ここで写真をとらないで", slide: 35, needsVerification: true },
-      { id: "k_34", type: "kanji", char: "撮", readings: ["と"], meaning: "prendre une photo", example: "写真を撮ります", slide: 35, needsVerification: false },
-      { id: "k_35", type: "kanji", char: "使", readings: ["つか"], meaning: "utiliser", example: "授業中にスマホを使わないで", slide: 35, needsVerification: false },
-      { id: "k_36", type: "kanji", char: "図", readings: ["と"], meaning: "bibliothèque (dans 図書館)", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: true },
-      { id: "k_37", type: "kanji", char: "館", readings: ["かん"], meaning: "bibliothèque (dans 図書館)", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: true },
-      { id: "k_38", type: "kanji", char: "大", readings: ["おお"], meaning: "grand", example: "大きな声", slide: 35, needsVerification: false },
-      { id: "k_39", type: "kanji", char: "声", readings: ["こえ", "ごえ"], meaning: "voix", example: "大きな声 / 大声", slide: 35, needsVerification: false },
-      { id: "k_40", type: "kanji", char: "明", readings: ["あ", "あか"], meaning: "demain / clair", example: "明日 / 明るいうちに", slide: 35, needsVerification: true },
-      { id: "k_41", type: "kanji", char: "日", readings: ["にち", "ひ"], meaning: "jour / Japon", example: "明日 / 1日 / 日本", slide: 35, needsVerification: true },
-      { id: "k_42", type: "kanji", char: "約", readings: ["やく"], meaning: "rendez-vous / réserver", example: "約束 / 予約", slide: 35, needsVerification: true },
-      { id: "k_43", type: "kanji", char: "束", readings: ["そく"], meaning: "rendez-vous (dans 約束)", example: "明日の約束を忘れないで", slide: 35, needsVerification: true },
-      { id: "k_44", type: "kanji", char: "忘", readings: ["わす"], meaning: "oublier", example: "忘れないで", slide: 35, needsVerification: false },
-      { id: "k_45", type: "kanji", char: "靴", readings: ["くつ"], meaning: "chaussures", example: "へやのなかで靴を履かないで", slide: 36, needsVerification: false },
-      { id: "k_46", type: "kanji", char: "履", readings: ["は"], meaning: "chausser", example: "靴を履かないで", slide: 36, needsVerification: false },
-      { id: "k_47", type: "kanji", char: "歩", readings: ["ある"], meaning: "marcher", example: "歩きながらたべないで", slide: 36, needsVerification: false },
-      { id: "k_48", type: "kanji", char: "英", readings: ["えい"], meaning: "anglais (dans 英語)", example: "英語をはなさないで", slide: 36, needsVerification: true },
-      { id: "k_49", type: "kanji", char: "語", readings: ["ご"], meaning: "langue (dans 英語・語彙)", example: "英語 / 日本語", slide: 36, needsVerification: true },
-      { id: "k_50", type: "kanji", char: "電", readings: ["でん"], meaning: "train / électricité", example: "電車 / 電話", slide: 37, needsVerification: true },
-      { id: "k_51", type: "kanji", char: "車", readings: ["しゃ"], meaning: "train / voiture", example: "電車", slide: 37, needsVerification: true },
-      { id: "k_52", type: "kanji", char: "友", readings: ["とも"], meaning: "ami (dans 友達)", example: "友達が疲れています", slide: 45, needsVerification: true },
-      { id: "k_53", type: "kanji", char: "達", readings: ["だち"], meaning: "ami (dans 友達)", example: "友達", slide: 45, needsVerification: true },
-      { id: "k_54", type: "kanji", char: "疲", readings: ["つか"], meaning: "fatigué", example: "疲れています", slide: 45, needsVerification: false },
-      { id: "k_55", type: "kanji", char: "金", readings: ["かね"], meaning: "argent (dans お金)", example: "お金を忘れました", slide: 45, needsVerification: false },
-      { id: "k_56", type: "kanji", char: "辛", readings: ["から"], meaning: "épicé", example: "辛いたべもの", slide: 45, needsVerification: false },
-      { id: "k_57", type: "kanji", char: "苦", readings: ["にが"], meaning: "point faible (dans 苦手)", example: "苦手です", slide: 45, needsVerification: true },
-      { id: "k_58", type: "kanji", char: "遊", readings: ["あそ"], meaning: "jouer / s'amuser", example: "遊ばなくてもいい", slide: 46, needsVerification: false },
-      { id: "k_59", type: "kanji", char: "払", readings: ["はら"], meaning: "payer", example: "払わなくてもいいよ", slide: 46, needsVerification: false },
-      { id: "k_60", type: "kanji", char: "働", readings: ["はたら"], meaning: "travailler", example: "働かなくてもいいよ", slide: 46, needsVerification: false },
-      { id: "k_61", type: "kanji", char: "週", readings: ["しゅう"], meaning: "semaine", example: "１週間に１回", slide: 51, needsVerification: false },
-      { id: "k_62", type: "kanji", char: "間", readings: ["かん", "あいだ"], meaning: "durée / pendant", example: "１週間 / トイレに行っている間に", slide: 51, needsVerification: false },
-      { id: "k_63", type: "kanji", char: "道", readings: ["みち"], meaning: "route / chemin", example: "この道をまっすぐ進むと駅です", slide: 63, needsVerification: false },
-      { id: "k_64", type: "kanji", char: "進", readings: ["すす"], meaning: "avancer", example: "まっすぐ進むと", slide: 63, needsVerification: false },
-      { id: "k_65", type: "kanji", char: "駅", readings: ["えき"], meaning: "gare", example: "駅です", slide: 63, needsVerification: false },
-      { id: "k_66", type: "kanji", char: "仕", readings: ["し"], meaning: "travail (dans 仕事)", example: "仕事をしないとお金がなくなります", slide: 63, needsVerification: true },
-      { id: "k_67", type: "kanji", char: "事", readings: ["ごと"], meaning: "travail (dans 仕事)", example: "仕事", slide: 63, needsVerification: true },
-      { id: "k_68", type: "kanji", char: "建", readings: ["たて"], meaning: "bâtiment (dans 建物)", example: "この建物にのぼると富士山が見えます", slide: 63, needsVerification: true },
-      { id: "k_69", type: "kanji", char: "物", readings: ["もの"], meaning: "chose / bâtiment", example: "建物 / たべもの", slide: 63, needsVerification: true },
-      { id: "k_70", type: "kanji", char: "山", readings: ["さん"], meaning: "montagne (dans 富士山)", example: "富士山", slide: 63, needsVerification: false },
-      { id: "k_71", type: "kanji", char: "水", readings: ["みず", "すい"], meaning: "eau", example: "水 / 水蒸気", slide: 65, needsVerification: false },
-      { id: "k_72", type: "kanji", char: "気", readings: ["き"], meaning: "air / vapeur / énergie", example: "空気 / 水蒸気 / 元気", slide: 65, needsVerification: true },
-      { id: "k_73", type: "kanji", char: "春", readings: ["はる"], meaning: "printemps", example: "春になると、さくらがさきます", slide: 67, needsVerification: false },
-      { id: "k_74", type: "kanji", char: "分", readings: ["ぶん"], meaning: "portion", example: "わたしの分ものこしておいてください", slide: 105, needsVerification: false },
-      { id: "k_75", type: "kanji", char: "飾", readings: ["かざ"], meaning: "décorer", example: "きれいな花が飾ってありますね", slide: 107, needsVerification: false },
+    // Aucune donnée codée en dur : tout provient de SQLite via /api/sync et /api/import
+    const INITIAL_ITEMS = [];
+    const STORAGE_KEY = 'nihongo_n4_state_v2';
 
-      // Vocabulaire (extrait des diapositives N4文法)
-      { id: "v_01", type: "vocab", char: "宿題", readings: ["しゅくだい"], meaning: "devoirs", example: "宿題がなかなか終わらない (Je n'arrive pas à finir mes devoirs.)", slide: 6, needsVerification: false },
-      { id: "v_02", type: "vocab", char: "終わらない", readings: ["おわらない"], meaning: "ne pas finir (forme ない)", example: "宿題がなかなか終わらない", slide: 6, needsVerification: false },
-      { id: "v_03", type: "vocab", char: "待ちます", readings: ["まちます"], meaning: "attendre (forme ない : またない)", example: "まちます → またない", slide: 7, needsVerification: false },
-      { id: "v_04", type: "vocab", char: "かえります", readings: ["かえります"], meaning: "rentrer (forme ない : かえらない)", example: "かえります → かえらない", slide: 7, needsVerification: false },
-      { id: "v_05", type: "vocab", char: "読みます", readings: ["よみます"], meaning: "lire (forme ない : 読まない)", example: "読みます → 読まない", slide: 7, needsVerification: false },
-      { id: "v_06", type: "vocab", char: "あそびます", readings: ["あそびます"], meaning: "jouer (forme ない : あそばない)", example: "あそびます → あそばない", slide: 7, needsVerification: false },
-      { id: "v_07", type: "vocab", char: "行きます", readings: ["いきます"], meaning: "aller (forme ない : 行かない)", example: "行きます → 行かない", slide: 7, needsVerification: false },
-      { id: "v_08", type: "vocab", char: "買います", readings: ["かいます"], meaning: "acheter (forme ない : 買わない)", example: "☆買います → 買わない", slide: 7, needsVerification: false },
-      { id: "v_09", type: "vocab", char: "成功します", readings: ["せいこうします"], meaning: "réussir", example: "ダイエットがなかなか成功しない。", slide: 14, needsVerification: false },
-      { id: "v_10", type: "vocab", char: "火", readings: ["ひ"], meaning: "feu", example: "ひがなかなかつかない。", slide: 14, needsVerification: false },
-      { id: "v_11", type: "vocab", char: "起きます", readings: ["おきます"], meaning: "se lever", example: "こどもがなかなかおきない。", slide: 14, needsVerification: false },
-      { id: "v_12", type: "vocab", char: "母", readings: ["はは"], meaning: "mère", example: "母からなかなかでんわが来ない", slide: 14, needsVerification: false },
-      { id: "v_13", type: "vocab", char: "忙しい", readings: ["いそがしい"], meaning: "occupé", example: "わたしは忙しくて、なかなかりょこうできません。", slide: 15, needsVerification: false },
-      { id: "v_14", type: "vocab", char: "眠い", readings: ["ねむい"], meaning: "avoir sommeil", example: "終わらないし、眠い", slide: 17, needsVerification: false },
-      { id: "v_15", type: "vocab", char: "野菜", readings: ["やさい"], meaning: "légumes", example: "野菜をたべなさい (Mange des légumes.)", slide: 25, needsVerification: false },
-      { id: "v_16", type: "vocab", char: "先生", readings: ["せんせい"], meaning: "professeur", example: "先生の話を聞きなさい (Écoute le professeur.)", slide: 25, needsVerification: false },
-      { id: "v_17", type: "vocab", char: "漢字", readings: ["かんじ"], meaning: "kanji", example: "この漢字を書きなさい (Écris ce kanji.)", slide: 25, needsVerification: false },
-      { id: "v_18", type: "vocab", char: "親", readings: ["おや"], meaning: "parents", example: "こどものとき、親になんといわれていましたか。", slide: 26, needsVerification: false },
-      { id: "v_19", type: "vocab", char: "皿", readings: ["さら"], meaning: "assiette / vaisselle", example: "皿をあらいなさい (faire la vaisselle)", slide: 27, needsVerification: false },
-      { id: "v_20", type: "vocab", char: "写真", readings: ["しゃしん"], meaning: "photo", example: "ここで写真をとらないで (Ne prenez pas de photos ici.)", slide: 35, needsVerification: false },
-      { id: "v_21", type: "vocab", char: "授業中", readings: ["じゅぎょうちゅう"], meaning: "pendant le cours", example: "授業中にスマホを使わないで", slide: 35, needsVerification: false },
-      { id: "v_22", type: "vocab", char: "図書館", readings: ["としょかん"], meaning: "bibliothèque", example: "図書館で大きな声で話さないで", slide: 35, needsVerification: false },
-      { id: "v_23", type: "vocab", char: "約束", readings: ["やくそく"], meaning: "rendez-vous / promesse", example: "明日の約束を忘れないで", slide: 35, needsVerification: false },
-      { id: "v_24", type: "vocab", char: "靴", readings: ["くつ"], meaning: "chaussures", example: "へやのなかで靴を履かないで", slide: 36, needsVerification: false },
-      { id: "v_25", type: "vocab", char: "英語", readings: ["えいご"], meaning: "langue anglaise", example: "英語をはなさないで", slide: 36, needsVerification: false },
-      { id: "v_26", type: "vocab", char: "電車", readings: ["でんしゃ"], meaning: "train", example: "電車の中でたべないで", slide: 37, needsVerification: false },
-      { id: "v_27", type: "vocab", char: "友達", readings: ["ともだち"], meaning: "ami", example: "友達が疲れています。", slide: 45, needsVerification: false },
-      { id: "v_28", type: "vocab", char: "辛い", readings: ["からい"], meaning: "épicé", example: "友達は辛いたべものが苦手です。", slide: 45, needsVerification: false },
-      { id: "v_29", type: "vocab", char: "苦手", readings: ["にがて"], meaning: "ne pas aimer / point faible", example: "友達は辛いたべものが苦手です。", slide: 45, needsVerification: false },
-      { id: "v_30", type: "vocab", char: "１週間", readings: ["いっしゅうかん"], meaning: "une semaine", example: "１週間に１回、ヨガをします。", slide: 51, needsVerification: false },
-      { id: "v_31", type: "vocab", char: "１か月", readings: ["いっかげつ"], meaning: "un mois", example: "１か月に２回、かぞくと電話をします。", slide: 53, needsVerification: false },
-      { id: "v_32", type: "vocab", char: "駅", readings: ["えき"], meaning: "gare", example: "この道をまっすぐ進むと駅です。", slide: 63, needsVerification: false },
-      { id: "v_33", type: "vocab", char: "仕事", readings: ["しごと"], meaning: "travail", example: "仕事をしないとお金がなくなります", slide: 63, needsVerification: false },
-      { id: "v_34", type: "vocab", char: "建物", readings: ["たてもの"], meaning: "bâtiment", example: "この建物にのぼると富士山が見えます。", slide: 63, needsVerification: false },
-      { id: "v_35", type: "vocab", char: "富士山", readings: ["ふじさん"], meaning: "Mont Fuji", example: "この建物にのぼると富士山が見えます。", slide: 63, needsVerification: false },
-      { id: "v_36", type: "vocab", char: "水蒸気", readings: ["すいじょうき"], meaning: "vapeur d'eau", example: "水の一部は何になりますか？ 水蒸気", slide: 65, needsVerification: false },
-      { id: "v_37", type: "vocab", char: "季節", readings: ["きせつ"], meaning: "saison", example: "季節が変わると、どうなりますか？", slide: 67, needsVerification: false },
-      { id: "v_38", type: "vocab", char: "春", readings: ["はる"], meaning: "printemps", example: "春になると、さくらがさきます。", slide: 67, needsVerification: false },
-      { id: "v_39", type: "vocab", char: "予約します", readings: ["よやくします"], meaning: "réserver", example: "ホテルの部屋を予約しておきました。", slide: 105, needsVerification: false },
-      { id: "v_40", type: "vocab", char: "ワイン", readings: ["ワイン"], meaning: "vin", example: "れいぞうこに白ワインを入れておきます。", slide: 105, needsVerification: false },
-      { id: "v_41", type: "vocab", char: "分", readings: ["ぶん"], meaning: "portion", example: "わたしの分ものこしておいてください。", slide: 105, needsVerification: false },
-      { id: "v_42", type: "vocab", char: "のこします", readings: ["のこします"], meaning: "laisser / garder", example: "わたしの分ものこしておいてください。", slide: 105, needsVerification: false }
-    ];
-
-    // ==========================================
-    // 2. GESTION D'ÉTAT LOCAL PERSISTANT & SYNC
-    // ==========================================
-    const STORAGE_KEY = 'nihongo_n4_state_v1';
+    function normItem(item) {
+      const char = item.char || item.japanese || '';
+      const readings = Array.isArray(item.readings)
+        ? item.readings
+        : (item.reading
+            ? String(item.reading).split(/[・,;/]/).map(s => s.trim()).filter(Boolean)
+            : []);
+      return {
+        ...item,
+        char,
+        readings,
+        meaning: item.meaning || ''
+      };
+    }
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        try { return JSON.parse(raw); } catch (e) {}
+        try {
+          const parsed = JSON.parse(raw);
+          parsed.items = Array.isArray(parsed.items) ? parsed.items.map(normItem) : [];
+          return parsed;
+        } catch (e) {}
       }
       return {
-        userId: 'florentin',
+        userId: localStorage.getItem('userId') || 'default',
         deviceId: 'dev_' + Math.random().toString(36).slice(2, 9),
         serverUrl: window.location.origin.startsWith('http') ? window.location.origin : 'http://localhost:3000',
         lastSync: 0,
         items: INITIAL_ITEMS,
-        progress: {}, // itemId -> { reps, interval, ease, successCount, failCount, lastReviewed, nextReview, mastery, streak }
-        outbox: [],   // file d'attente hors ligne
-        historyLog: [] // { date: 'YYYY-MM-DD', count: number, success: number }
+        progress: {},
+        outbox: [],
+        historyLog: []
       };
     }
 
@@ -333,6 +271,7 @@
     let isOnline = navigator.onLine;
 
     function saveState() {
+      localStorage.setItem('userId', state.userId);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateBadges();
     }
@@ -346,7 +285,7 @@
       if (isOnline) triggerSync();
     }
 
-    async function triggerSync() {
+    async function triggerSync(forceFullPull = false) {
       updateNetUI();
       if (!isOnline || !state.serverUrl) return;
       try {
@@ -356,27 +295,26 @@
           body: JSON.stringify({
             userId: state.userId,
             deviceId: state.deviceId,
-            lastSync: state.lastSync,
+            lastSync: forceFullPull ? 0 : state.lastSync,
             outbox: state.outbox
           })
         });
         if (!res.ok) throw new Error('Sync HTTP error');
         const data = await res.json();
 
-        // Appliquer les mises à jour distantes
         if (Array.isArray(data.items)) {
-          const map = new Map(state.items.map(i => [i.id, i]));
+          const map = forceFullPull ? new Map() : new Map(state.items.map(i => [i.id, i]));
           for (const remoteItem of data.items) {
             if (remoteItem.deletedAt) {
               map.delete(remoteItem.id);
             } else {
-              map.set(remoteItem.id, remoteItem);
+              map.set(remoteItem.id, normItem(remoteItem));
             }
           }
           state.items = Array.from(map.values());
         }
         if (data.progress) {
-          state.progress = { ...state.progress, ...data.progress };
+          state.progress = forceFullPull ? data.progress : { ...state.progress, ...data.progress };
         }
         state.outbox = [];
         state.lastSync = data.serverTime || Date.now();
@@ -394,10 +332,10 @@
       const outboxInd = document.getElementById('outbox-indicator');
       if (!isOnline) {
         pill.classList.add('offline');
-        label.textContent = 'Hors ligne (Local)';
+        label.textContent = 'Hors ligne';
       } else if (syncFailed) {
         pill.classList.add('offline');
-        label.textContent = 'Serveur en attente';
+        label.textContent = 'En attente';
       } else {
         pill.classList.remove('offline');
         label.textContent = 'Synchronisé';
@@ -408,9 +346,12 @@
     window.addEventListener('online', () => { isOnline = true; triggerSync(); });
     window.addEventListener('offline', () => { isOnline = false; updateNetUI(); });
 
-    // ==========================================
-    // 3. MOTEUR SRS (SPACED REPETITION SYSTEM)
-    // ==========================================
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    function closeSidebar() { document.body.classList.remove('sidebar-open'); }
+    menuToggle?.addEventListener('click', () => document.body.classList.toggle('sidebar-open'));
+    sidebarBackdrop?.addEventListener('click', closeSidebar);
+
     function getProgress(itemId) {
       return state.progress[itemId] || {
         reps: 0,
@@ -425,7 +366,6 @@
       };
     }
 
-    // quality: 1 (À revoir), 2 (Difficile), 3 (Bien), 4 (Facile)
     function recordReview(itemId, quality, mode = 'standard') {
       const p = { ...getProgress(itemId) };
       const now = Date.now();
@@ -433,7 +373,7 @@
 
       if (quality === 1) {
         p.reps = 0;
-        p.interval = 0.01; // ~15 minutes
+        p.interval = 0.01;
         p.ease = Math.max(1.3, p.ease - 0.2);
         p.failCount += 1;
         p.streak = 0;
@@ -458,7 +398,6 @@
       p.nextReview = now + p.interval * dayMs;
       state.progress[itemId] = p;
 
-      // Journal quotidien
       const today = new Date().toISOString().slice(0, 10);
       let dayEntry = state.historyLog.find(h => h.date === today);
       if (!dayEntry) {
@@ -490,7 +429,6 @@
         .sort((a, b) => {
           const pa = getProgress(a.id);
           const pb = getProgress(b.id);
-          // Prioriser les éléments difficiles ou en retard
           const scoreA = (pa.failCount * 10) + ((now - pa.nextReview) / 3600000);
           const scoreB = (pb.failCount * 10) + ((now - pb.nextReview) / 3600000);
           return scoreB - scoreA;
@@ -506,23 +444,22 @@
       document.getElementById('badge-due').textContent = getDueItems().length;
     }
 
-    // ==========================================
-    // 4. NAVIGATION & VUES
-    // ==========================================
-    document.querySelectorAll('.nav-btn').forEach(btn => {
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentTab = btn.dataset.tab;
+        closeSidebar();
         render();
       });
     });
 
     function switchTab(tab) {
-      document.querySelectorAll('.nav-btn').forEach(b => {
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tab);
       });
       currentTab = tab;
+      closeSidebar();
       render();
     }
 
@@ -539,7 +476,6 @@
       else if (currentTab === 'settings') renderSettings(container);
     }
 
-    // --- VUE 1 : ACCUEIL ---
     function renderHome(el) {
       const due = getDueItems();
       const news = getNewItems();
@@ -549,10 +485,26 @@
         return m > 0 && m < 80;
       });
 
+      if (state.items.length === 0) {
+        el.innerHTML = `
+          <div class="card quiz-box">
+            <h2>Aucune carte dans la base pour le profil « ${state.userId} »</h2>
+            <p style="color:var(--text-muted); margin:12px 0 18px;">
+              Importez un fichier JSON ou synchronisez depuis la base centrale.
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="switchTab('settings')">⚙️ Importer / Paramètres</button>
+              <button class="btn btn-secondary" onclick="triggerSync(true)">🔄 Récupérer depuis le serveur</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       el.innerHTML = `
-        <div style="margin-bottom:20px;">
-          <h1 style="font-size:1.5rem;">Bonjour ! Prêt pour votre session N4 ?</h1>
-          <p style="color:var(--text-muted);">Source : Diapositives <strong>N4文法</strong> • ${state.items.length} fiches actives</p>
+        <div style="margin-bottom:18px;">
+          <h1 style="font-size:1.35rem;">Bonjour ! Prêt pour votre session N4 ?</h1>
+          <p style="color:var(--text-muted);">Profil : <strong>${state.userId}</strong> • ${state.items.length} fiches synchronisées</p>
         </div>
 
         <div class="grid-4">
@@ -565,7 +517,7 @@
             <div class="stat-val" style="color:var(--indigo);">${news.length}</div>
           </div>
           <div class="card">
-            <h3>En cours d'apprentissage</h3>
+            <h3>En cours</h3>
             <div class="stat-val" style="color:var(--amber);">${learning.length}</div>
           </div>
           <div class="card">
@@ -576,9 +528,9 @@
 
         <div class="grid-2">
           <div class="card">
-            <h2>🎯 Session Quotidienne Adaptative</h2>
-            <p style="color:var(--text-muted); margin-bottom:16px;">
-              Priorise automatiquement vos révisions arrivées à échéance, vos erreurs fréquentes, puis introduit de nouveaux kanji et mots.
+            <h2>🎯 Session Quotidienne</h2>
+            <p style="color:var(--text-muted); margin-bottom:14px;">
+              Révisez vos cartes arrivées à échéance ou découvrez de nouveaux éléments de votre base.
             </p>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button class="btn btn-primary" onclick="switchTab('review')">
@@ -591,17 +543,16 @@
           </div>
 
           <div class="card">
-            <h2>✍️ Entraînement Calligraphique</h2>
-            <p style="color:var(--text-muted); margin-bottom:16px;">
-              Tracez les kanji au doigt, au stylet ou à la souris avec ordre des traits et évaluation de précision.
+            <h2>🔄 Synchronisation</h2>
+            <p style="color:var(--text-muted); margin-bottom:14px;">
+              Récupérez les dernières cartes et révisions enregistrées sur la base centrale.
             </p>
-            <button class="btn btn-secondary" onclick="switchTab('write')">Ouvrir l'atelier d'écriture</button>
+            <button class="btn btn-secondary" onclick="triggerSync(true)">Forcer la synchro</button>
           </div>
         </div>
       `;
     }
 
-    // --- VUE 2 : APPRENTISSAGE (NOUVEAUX ÉLÉMENTS) ---
     let learnBatch = [];
     let learnIndex = 0;
 
@@ -620,21 +571,20 @@
         <div class="card quiz-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="tag ${item.type === 'kanji' ? 'tag-kanji' : 'tag-vocab'}">${item.type === 'kanji' ? 'KANJI' : 'VOCABULAIRE'}</span>
-            <span style="color:var(--text-muted); font-size:0.85rem;">Fiche ${learnIndex + 1} / ${learnBatch.length} (Slide ${item.slide || '?'})</span>
+            <span style="color:var(--text-muted); font-size:0.85rem;">Fiche ${learnIndex + 1} / ${learnBatch.length}</span>
           </div>
 
           <div class="quiz-prompt">${item.char}</div>
-          <div style="font-size:1.3rem; font-weight:700; color:var(--indigo); margin-bottom:6px;" class="jp">
-            ${item.readings && item.readings.length ? item.readings.join(' ・ ') : '<em>Lecture non précisée sur la slide</em>'}
+          <div style="font-size:1.25rem; font-weight:700; color:var(--indigo); margin-bottom:6px;" class="jp">
+            ${item.readings && item.readings.length ? item.readings.join(' ・ ') : '<em>Lecture non renseignée</em>'}
           </div>
-          <div style="font-size:1.15rem; font-weight:600; margin-bottom:14px;">${item.meaning}</div>
+          <div style="font-size:1.1rem; font-weight:600; margin-bottom:14px;">${item.meaning}</div>
           ${item.example ? `<div style="background:var(--surface-alt); padding:12px; border-radius:10px; font-size:0.95rem;" class="jp"><strong>Exemple :</strong> ${item.example}</div>` : ''}
-          ${item.needsVerification ? `<div style="margin-top:10px;"><span class="tag tag-warn">⚠️ Données partielles sur la diapositive — modifiable dans la bibliothèque</span></div>` : ''}
 
-          <div style="display:flex; justify-content:space-between; margin-top:24px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-top:22px;">
             <button class="btn btn-secondary" ${learnIndex === 0 ? 'disabled' : ''} onclick="learnIndex--; render();">← Précédent</button>
             <button class="btn btn-primary" onclick="completeLearnItem('${item.id}')">
-              ${learnIndex < learnBatch.length - 1 ? 'Mémorisé, suivant →' : 'Terminer et lancer le mini-quiz ✓'}
+              ${learnIndex < learnBatch.length - 1 ? 'Mémorisé, suivant →' : 'Terminer ✓'}
             </button>
           </div>
         </div>
@@ -654,7 +604,6 @@
       }
     }
 
-    // --- VUE 3 : RÉVISIONS ADAPTATIVES & EXERCICES VARIÉS ---
     let currentQuiz = null;
     let quizRevealed = false;
     let quizFeedback = '';
@@ -670,7 +619,6 @@
         ? ['meaning_qcm', 'kanji_qcm', 'reading_input', 'handwriting_quiz']
         : ['meaning_qcm', 'word_qcm', 'reading_input', 'cloze_input'];
 
-      // Éviter reading_input si aucune lecture n'est renseignée
       const validModes = modes.filter(m => !(m === 'reading_input' && (!item.readings || item.readings.length === 0)));
       const mode = validModes[Math.floor(Math.random() * validModes.length)];
 
@@ -700,7 +648,7 @@
       const pool = due.length > 0 ? due : state.items.filter(i => state.progress[i.id]);
 
       if (pool.length === 0) {
-        el.innerHTML = `<div class="card quiz-box"><h2>Aucun élément en cours de révision</h2><p style="margin:12px 0; color:var(--text-muted);">Commencez par découvrir de nouveaux kanji et mots dans l'onglet Apprentissage.</p><button class="btn btn-primary" onclick="switchTab('learn')">Découvrir des fiches</button></div>`;
+        el.innerHTML = `<div class="card quiz-box"><h2>Aucun élément en cours de révision</h2><p style="margin:12px 0; color:var(--text-muted);">Commencez par découvrir vos fiches dans l'onglet Apprentissage.</p><button class="btn btn-primary" onclick="switchTab('learn')">Découvrir des fiches</button></div>`;
         return;
       }
 
@@ -719,7 +667,7 @@
             ${q.options.map(opt => `
               <button class="option-btn jp ${quizRevealed ? (opt === q.answer ? 'correct' : '') : ''}"
                 ${quizRevealed ? 'disabled' : ''}
-                onclick="checkOptionAnswer('${opt.replace(/'/g, "\'")}')">${opt}</button>
+                onclick="checkOptionAnswer('${opt.replace(/'/g, "\\'")}')">${opt}</button>
             `).join('')}
           </div>
         `;
@@ -733,10 +681,10 @@
       } else if (q.mode === 'handwriting_quiz') {
         bodyHtml = `
           <div class="canvas-wrap">
-            <canvas id="guide-canvas" width="280" height="280"></canvas>
-            <canvas id="draw-canvas" width="280" height="280"></canvas>
+            <canvas id="guide-canvas" width="260" height="260"></canvas>
+            <canvas id="draw-canvas" width="260" height="260"></canvas>
           </div>
-          <div style="display:flex; justify-content:center; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <button class="btn btn-secondary btn-sm" onclick="clearPad()">Effacer</button>
             <button class="btn btn-secondary btn-sm" onclick="toggleGhostGuide('${q.item.char}')">Aide / Modèle</button>
             <button class="btn btn-primary btn-sm" onclick="evaluateDrawing('${q.item.char}', true)">Évaluer mon tracé</button>
@@ -747,7 +695,7 @@
       el.innerHTML = `
         <div class="card quiz-box">
           <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.85rem;">
-            <span>${due.length > 0 ? `À réviser : ${due.length}` : 'Mode entraînement libre (tout est à jour)'}</span>
+            <span>${due.length > 0 ? `À réviser : ${due.length}` : 'Entraînement libre'}</span>
             <span class="tag ${q.item.type === 'kanji' ? 'tag-kanji' : 'tag-vocab'}">${q.item.type.toUpperCase()}</span>
           </div>
 
@@ -808,21 +756,25 @@
       render();
     }
 
-    // --- VUE 4 : ATELIER D'ÉCRITURE MANUSCRITE ---
-    let selectedKanjiId = 'k_01';
+    let selectedKanjiId = '';
     let showGhost = true;
     let strokeTimer = null;
 
     function renderWrite(el) {
       const kanjis = state.items.filter(i => i.type === 'kanji');
+      if (kanjis.length === 0) {
+        el.innerHTML = `<div class="card quiz-box"><h2>Aucun kanji dans votre base</h2><p style="margin:12px 0; color:var(--text-muted);">Importez un fichier JSON contenant des kanji pour utiliser l'atelier d'écriture.</p><button class="btn btn-primary" onclick="switchTab('settings')">Aller aux paramètres</button></div>`;
+        return;
+      }
       const current = kanjis.find(k => k.id === selectedKanjiId) || kanjis[0];
+      selectedKanjiId = current.id;
 
       el.innerHTML = `
         <div class="grid-2">
           <div class="card">
-            <h2>✍️ Atelier d'écriture tactile & souris</h2>
+            <h2>✍️ Atelier d'écriture</h2>
             <div style="margin:12px 0;">
-              <label style="font-size:0.85rem; color:var(--text-muted);">Choisir un kanji du cours N4 :</label>
+              <label style="font-size:0.85rem; color:var(--text-muted);">Choisir un kanji :</label>
               <select onchange="selectedKanjiId=this.value; render();" class="jp">
                 ${kanjis.map(k => `<option value="${k.id}" ${k.id === current.id ? 'selected' : ''}>${k.char} — ${k.meaning}</option>`).join('')}
               </select>
@@ -834,15 +786,15 @@
             </div>
 
             <div class="canvas-wrap">
-              <canvas id="guide-canvas" width="280" height="280"></canvas>
-              <canvas id="draw-canvas" width="280" height="280"></canvas>
+              <canvas id="guide-canvas" width="260" height="260"></canvas>
+              <canvas id="draw-canvas" width="260" height="260"></canvas>
             </div>
 
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
               <button class="btn btn-secondary btn-sm" onclick="clearPad()">🗑️ Effacer</button>
               <button class="btn btn-secondary btn-sm" onclick="toggleGhostGuide('${current.char}')">👁️ Modèle</button>
-              <button class="btn btn-indigo btn-sm" onclick="animateStrokeGuide('${current.char}')">▶️ Animation traits</button>
-              <button class="btn btn-primary btn-sm" onclick="evaluateDrawing('${current.char}', false)">✓ Évaluer le tracé</button>
+              <button class="btn btn-indigo btn-sm" onclick="animateStrokeGuide('${current.char}')">▶️ Animation</button>
+              <button class="btn btn-primary btn-sm" onclick="evaluateDrawing('${current.char}', false)">✓ Évaluer</button>
             </div>
             <div id="write-score-box" style="margin-top:14px; text-align:center; font-weight:700;"></div>
           </div>
@@ -850,9 +802,8 @@
           <div class="card">
             <h2>Conseils de tracé</h2>
             <ul style="padding-left:18px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-              <li>Respectez l'ordre traditionnel : <strong>de haut en bas</strong> et <strong>de gauche à droite</strong>.</li>
-              <li>Utilisez la grille pointillée pour équilibrer les proportions du caractère.</li>
-              <li>Le moteur d'évaluation compare la couverture de votre tracé avec le gabarit vectoriel et pénalise les débordements hors du caractère.</li>
+              <li>Tracez <strong>de haut en bas</strong> et <strong>de gauche à droite</strong>.</li>
+              <li>Utilisez la grille pointillée pour équilibrer les proportions.</li>
             </ul>
           </div>
         </div>
@@ -869,7 +820,7 @@
 
       drawGridAndChar(gCtx, char, displayGhost ? 0.16 : 0);
 
-      dCtx.lineWidth = 11;
+      dCtx.lineWidth = 10;
       dCtx.lineCap = 'round';
       dCtx.lineJoin = 'round';
       dCtx.strokeStyle = '#0f172a';
@@ -898,35 +849,34 @@
     }
 
     function drawGridAndChar(ctx, char, alpha, clipProgress = 1) {
-      ctx.clearRect(0, 0, 280, 280);
-      // Grille calligraphique
+      ctx.clearRect(0, 0, 260, 260);
       ctx.save();
       ctx.strokeStyle = '#e2e8f0';
       ctx.setLineDash([5, 5]);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(140, 0); ctx.lineTo(140, 280);
-      ctx.moveTo(0, 140); ctx.lineTo(280, 140);
+      ctx.moveTo(130, 0); ctx.lineTo(130, 260);
+      ctx.moveTo(0, 130); ctx.lineTo(260, 130);
       ctx.stroke();
       ctx.restore();
 
       if (alpha > 0) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, 0, 280 * clipProgress, 280 * clipProgress);
+        ctx.rect(0, 0, 260 * clipProgress, 260 * clipProgress);
         ctx.clip();
         ctx.fillStyle = `rgba(225, 29, 72, ${alpha})`;
-        ctx.font = 'bold 210px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
+        ctx.font = 'bold 195px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(char, 140, 148);
+        ctx.fillText(char, 130, 138);
         ctx.restore();
       }
     }
 
     function clearPad() {
       const draw = document.getElementById('draw-canvas');
-      if (draw) draw.getContext('2d').clearRect(0, 0, 280, 280);
+      if (draw) draw.getContext('2d').clearRect(0, 0, 260, 260);
       const box = document.getElementById('write-score-box');
       if (box) box.textContent = '';
     }
@@ -956,18 +906,17 @@
       const draw = document.getElementById('draw-canvas');
       if (!draw) return;
 
-      // Créer un canevas de référence hors écran pour comparer les pixels
       const ref = document.createElement('canvas');
-      ref.width = 280; ref.height = 280;
+      ref.width = 260; ref.height = 260;
       const rCtx = ref.getContext('2d');
       rCtx.fillStyle = '#000';
-      rCtx.font = 'bold 210px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
+      rCtx.font = 'bold 195px "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif';
       rCtx.textAlign = 'center';
       rCtx.textBaseline = 'middle';
-      rCtx.fillText(char, 140, 148);
+      rCtx.fillText(char, 130, 138);
 
-      const userPixels = draw.getContext('2d').getImageData(0, 0, 280, 280).data;
-      const refPixels = rCtx.getImageData(0, 0, 280, 280).data;
+      const userPixels = draw.getContext('2d').getImageData(0, 0, 260, 260).data;
+      const refPixels = rCtx.getImageData(0, 0, 260, 260).data;
 
       let refCount = 0, userCount = 0, overlap = 0;
       for (let i = 3; i < refPixels.length; i += 4) {
@@ -990,8 +939,8 @@
       const rawScore = Math.min(100, Math.round(((recall * 0.55) + (precision * 0.45)) * 185));
 
       const verdict = rawScore >= 75
-        ? `🌟 Excellent tracé (${rawScore}%) ! Proportions bien respectées.`
-        : (rawScore >= 50 ? `👍 Correct (${rawScore}%). Affinez le centrage des traits.` : `🔄 À retravailler (${rawScore}%). Activez le modèle pour vérifier les proportions.`);
+        ? `🌟 Excellent tracé (${rawScore}%) !`
+        : (rawScore >= 50 ? `👍 Correct (${rawScore}%).` : `🔄 À retravailler (${rawScore}%).`);
 
       if (inQuiz) {
         quizRevealed = true;
@@ -1002,7 +951,6 @@
       }
     }
 
-    // --- VUE 5 : BIBLIOTHÈQUE & ÉDITION ---
     let libFilter = 'all';
     let libSearch = '';
 
@@ -1010,7 +958,6 @@
       const filtered = state.items.filter(item => {
         if (libFilter === 'kanji' && item.type !== 'kanji') return false;
         if (libFilter === 'vocab' && item.type !== 'vocab') return false;
-        if (libFilter === 'verify' && !item.needsVerification) return false;
         if (libSearch) {
           const q = libSearch.toLowerCase();
           return item.char.toLowerCase().includes(q) ||
@@ -1021,18 +968,17 @@
       });
 
       el.innerHTML = `
-        <div class="card" style="margin-bottom:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <h2>📚 Bibliothèque Kanji & Vocabulaire (${filtered.length})</h2>
-            <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajouter une fiche</button>
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2>📚 Bibliothèque (${filtered.length})</h2>
+            <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Ajouter</button>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <input type="text" style="max-width:280px;" placeholder="Rechercher kanji, kana, français..." value="${libSearch}" oninput="libSearch=this.value; render();" />
-            <select style="max-width:200px;" onchange="libFilter=this.value; render();">
+            <input type="text" style="max-width:260px;" placeholder="Rechercher kanji, kana, français..." value="${libSearch}" oninput="libSearch=this.value; render();" />
+            <select style="max-width:190px;" onchange="libFilter=this.value; render();">
               <option value="all" ${libFilter==='all'?'selected':''}>Tout afficher</option>
               <option value="kanji" ${libFilter==='kanji'?'selected':''}>Kanji uniquement</option>
               <option value="vocab" ${libFilter==='vocab'?'selected':''}>Vocabulaire uniquement</option>
-              <option value="verify" ${libFilter==='verify'?'selected':''}>⚠️ À vérifier</option>
             </select>
           </div>
         </div>
@@ -1055,15 +1001,12 @@
                 return `
                   <tr>
                     <td><span class="tag ${item.type==='kanji'?'tag-kanji':'tag-vocab'}">${item.type}</span></td>
-                    <td class="jp" style="font-size:1.25rem; font-weight:700;">${item.char}</td>
-                    <td class="jp">${(item.readings || []).join(' ・ ') || '<span class="tag tag-warn">Manquant</span>'}</td>
-                    <td>
-                      ${item.meaning}
-                      ${item.needsVerification ? '<span class="tag tag-warn" title="Information partielle sur la diapositive">⚠️ À vérifier</span>' : ''}
-                    </td>
-                    <td style="min-width:110px;">
+                    <td class="jp" style="font-size:1.2rem; font-weight:700;">${item.char}</td>
+                    <td class="jp">${(item.readings || []).join(' ・ ') || '—'}</td>
+                    <td>${item.meaning}</td>
+                    <td style="min-width:100px;">
                       <div class="progress-bar"><div class="progress-fill" style="width:${p.mastery}%"></div></div>
-                      <span style="font-size:0.75rem; color:var(--text-muted);">${p.mastery}% (${p.successCount}✓/${p.failCount}✗)</span>
+                      <span style="font-size:0.75rem; color:var(--text-muted);">${p.mastery}%</span>
                     </td>
                     <td>
                       <button class="btn btn-secondary btn-sm" onclick="editItem('${item.id}')">Éditer</button>
@@ -1087,15 +1030,15 @@
       const meaning = prompt('Signification en français :') || '';
       const example = prompt('Exemple (optionnel) :') || '';
 
-      const newItem = {
+      const newItem = normItem({
         id: (type === 'kanji' ? 'k_' : 'v_') + Date.now(),
         type: type === 'kanji' ? 'kanji' : 'vocab',
+        japanese: char.trim(),
         char: char.trim(),
         readings: readingsRaw.split(',').map(s => s.trim()).filter(Boolean),
         meaning: meaning.trim(),
-        example: example.trim(),
-        needsVerification: false
-      };
+        example: example.trim()
+      });
       state.items.unshift(newItem);
       enqueueSync({ kind: 'UPSERT_ITEM', item: newItem });
       render();
@@ -1110,8 +1053,8 @@
       if (meaning === null) return;
 
       item.readings = readingsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      item.reading = item.readings.join('・');
       item.meaning = meaning.trim();
-      item.needsVerification = false;
       enqueueSync({ kind: 'UPSERT_ITEM', item });
       render();
     }
@@ -1124,7 +1067,6 @@
       render();
     }
 
-    // --- VUE 6 : STATISTIQUES ---
     function renderStats(el) {
       const allProgress = Object.entries(state.progress);
       const totalSuccess = allProgress.reduce((s, [, p]) => s + (p.successCount || 0), 0);
@@ -1139,22 +1081,22 @@
 
       el.innerHTML = `
         <div class="grid-4">
-          <div class="card"><h3>Taux de réussite global</h3><div class="stat-val" style="color:var(--emerald);">${rate}%</div></div>
+          <div class="card"><h3>Taux de réussite</h3><div class="stat-val" style="color:var(--emerald);">${rate}%</div></div>
           <div class="card"><h3>Réponses correctes</h3><div class="stat-val">${totalSuccess}</div></div>
-          <div class="card"><h3>Erreurs enregistrées</h3><div class="stat-val" style="color:var(--primary);">${totalFail}</div></div>
+          <div class="card"><h3>Erreurs</h3><div class="stat-val" style="color:var(--primary);">${totalFail}</div></div>
           <div class="card"><h3>Jours actifs</h3><div class="stat-val" style="color:var(--indigo);">${state.historyLog.length}</div></div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h2>⚠️ Éléments les plus difficiles</h2>
-            ${hardest.length === 0 ? '<p style="color:var(--text-muted);">Aucune erreur enregistrée pour le moment.</p>' : `
+            <h2>⚠️ Éléments difficiles</h2>
+            ${hardest.length === 0 ? '<p style="color:var(--text-muted);">Aucune erreur enregistrée.</p>' : `
               <table style="margin-top:10px;">
                 <thead><tr><th>Élément</th><th>Sens</th><th>Échecs</th><th>Maîtrise</th></tr></thead>
                 <tbody>
                   ${hardest.map(({ item, p }) => `
                     <tr>
-                      <td class="jp" style="font-weight:700; font-size:1.1rem;">${item.char}</td>
+                      <td class="jp" style="font-weight:700;">${item.char}</td>
                       <td>${item.meaning}</td>
                       <td style="color:var(--primary); font-weight:700;">${p.failCount}</td>
                       <td>${p.mastery}%</td>
@@ -1166,13 +1108,13 @@
           </div>
 
           <div class="card">
-            <h2>📅 Historique des révisions</h2>
-            ${state.historyLog.length === 0 ? '<p style="color:var(--text-muted);">Aucune session enregistrée aujourd’hui.</p>' : `
+            <h2>📅 Historique</h2>
+            ${state.historyLog.length === 0 ? '<p style="color:var(--text-muted);">Aucune session enregistrée.</p>' : `
               <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
                 ${state.historyLog.slice(-7).reverse().map(d => `
                   <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface-alt); border-radius:8px;">
                     <span>${d.date}</span>
-                    <strong>${d.count} révisions (${Math.round((d.success / Math.max(1, d.count)) * 100)}% réussite)</strong>
+                    <strong>${d.count} révisions</strong>
                   </div>
                 `).join('')}
               </div>
@@ -1182,18 +1124,17 @@
       `;
     }
 
-    // --- VUE 7 : PARAMÈTRES & SYNCHRONISATION ---
     function renderSettings(el) {
       el.innerHTML = `
         <div class="grid-2">
           <div class="card">
-            <h2>🔄 Synchronisation Serveur Central</h2>
+            <h2>🔄 Synchronisation Serveur</h2>
             <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:14px;">
-              Renseignez la même adresse serveur et le même identifiant sur votre PC Windows, votre tablette et votre téléphone.
+              Utilisez le même identifiant de profil (ex. <code>default</code>) sur tous vos appareils.
             </p>
             <div style="display:flex; flex-direction:column; gap:12px;">
               <div>
-                <label style="font-size:0.85rem; font-weight:600;">URL du serveur local</label>
+                <label style="font-size:0.85rem; font-weight:600;">URL du serveur</label>
                 <input type="text" id="cfg-url" value="${state.serverUrl}" />
               </div>
               <div>
@@ -1201,25 +1142,23 @@
                 <input type="text" id="cfg-user" value="${state.userId}" />
               </div>
               <div style="font-size:0.82rem; color:var(--text-muted);">
-                ID de cet appareil : <code>${state.deviceId}</code><br/>
+                Appareil : <code>${state.deviceId}</code><br/>
                 Dernière synchro : ${state.lastSync ? new Date(state.lastSync).toLocaleString('fr-FR') : 'Jamais'}<br/>
-                Modifications locales en attente : <strong>${state.outbox.length}</strong>
+                En attente : <strong>${state.outbox.length}</strong>
               </div>
-              <div style="display:flex; gap:10px;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-primary" onclick="saveSyncSettings()">Enregistrer & Synchroniser</button>
+                <button class="btn btn-secondary" onclick="triggerSync(true)">Recharger depuis serveur</button>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <h2>💾 Sauvegarde & Restauration Locale</h2>
-            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:14px;">
-              Exportez l'intégralité de vos fiches et de votre progression SRS au format JSON.
-            </p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-secondary" onclick="exportBackup()">⬇️ Exporter sauvegarde (.json)</button>
+            <h2>💾 Sauvegarde Locale</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn btn-secondary" onclick="exportBackup()">⬇️ Exporter (.json)</button>
               <label class="btn btn-secondary" style="cursor:pointer;">
-                ⬆️ Importer sauvegarde (.json)
+                ⬆️ Importer (.json)
                 <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
               </label>
             </div>
@@ -1232,7 +1171,7 @@
       state.serverUrl = document.getElementById('cfg-url').value.trim();
       state.userId = document.getElementById('cfg-user').value.trim() || 'default';
       saveState();
-      triggerSync();
+      triggerSync(true);
     }
 
     function exportBackup() {
@@ -1251,10 +1190,11 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported.items && imported.progress) {
+            imported.items = imported.items.map(normItem);
             state = { ...state, ...imported };
             saveState();
             render();
-            alert('Sauvegarde restaurée avec succès !');
+            alert('Sauvegarde restaurée !');
           }
         } catch (err) {
           alert('Fichier JSON invalide.');
@@ -1263,16 +1203,14 @@
       reader.readAsText(file);
     }
 
-    // Enregistrement du Service Worker PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(console.error);
       });
     }
 
-    // Lancement initial
     render();
-    if (isOnline) triggerSync();
+    if (isOnline) triggerSync(true);
   </script>
 </body>
 </html>
