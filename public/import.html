@@ -13,6 +13,8 @@
       --muted: #94a3b8;
       --primary: #e11d48;
       --primary-hover: #be123c;
+      --secondary: #334155;
+      --secondary-hover: #475569;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
     }
@@ -75,7 +77,7 @@
 
     .row {
       display: flex;
-      gap: 1rem;
+      gap: 0.85rem;
       align-items: center;
       flex-wrap: wrap;
       margin: 0.85rem 0;
@@ -136,6 +138,14 @@
       cursor: not-allowed;
     }
 
+    button.secondary {
+      background: var(--secondary);
+    }
+
+    button.secondary:hover {
+      background: var(--secondary-hover);
+    }
+
     button.danger {
       background: var(--danger);
     }
@@ -173,7 +183,7 @@
 </head>
 <body>
   <header>
-    <h1>Import JSON & Réinitialisation</h1>
+    <h1>Import JSON & Gestion</h1>
     <a class="back-link" href="./index.html">← Retour à l'application</a>
   </header>
 
@@ -213,6 +223,7 @@
 
     <div class="row">
       <button id="importBtn" type="button">Importer dans la base</button>
+      <button id="clearJsonBtn" class="secondary" type="button">Effacer le JSON</button>
     </div>
 
     <div id="status">En attente d'un JSON...</div>
@@ -221,11 +232,13 @@
   <section class="card">
     <h2>2. Réinitialiser l'entraînement</h2>
     <p class="hint">
-      Efface uniquement la progression SRS et l'historique des révisions (côté serveur et navigateur) sans supprimer les cartes kanji/vocabulaire.
+      Efface toute la progression SRS et l'historique des révisions (côté serveur et navigateur) sans supprimer les cartes kanji/vocabulaire.
     </p>
-    <button id="resetTrainingBtn" class="danger" type="button">
-      Effacer toutes les données d'entraînement
-    </button>
+    <div class="row">
+      <button id="resetTrainingBtn" class="danger" type="button">
+        Effacer toutes les données d'entraînement
+      </button>
+    </div>
   </section>
 
   <script>
@@ -234,10 +247,10 @@
     const userIdInput = document.getElementById("userId");
     const replaceCheckbox = document.getElementById("replaceExisting");
     const importBtn = document.getElementById("importBtn");
+    const clearJsonBtn = document.getElementById("clearJsonBtn");
     const resetTrainingBtn = document.getElementById("resetTrainingBtn");
     const statusBox = document.getElementById("status");
 
-    // Pré-remplit userId depuis localStorage si l'application en stocke un
     const savedUserId = localStorage.getItem("userId") || localStorage.getItem("user_id");
     if (savedUserId) {
       userIdInput.value = savedUserId;
@@ -249,7 +262,6 @@
     }
 
     async function clearClientCacheStorage(clearAllItems = false) {
-      // Nettoie localStorage lié à la sync / progression (ou items si remplacement total)
       for (const key of Object.keys(localStorage)) {
         if (clearAllItems) {
           if (/srs|progress|review|outbox|lastSync|items|cards|nihongo/i.test(key)) {
@@ -260,7 +272,6 @@
         }
       }
 
-      // Nettoie IndexedDB si utilisé par la PWA pour éviter que l'outbox ne resynchronise d'anciennes données
       if (window.indexedDB && typeof indexedDB.databases === "function") {
         try {
           const dbs = await indexedDB.databases();
@@ -274,11 +285,15 @@
               });
             }
           }
-        } catch (_) {
-          // Ignore si le navigateur bloque indexedDB.databases()
-        }
+        } catch (_) {}
       }
     }
+
+    clearJsonBtn.addEventListener("click", () => {
+      jsonArea.value = "";
+      fileInput.value = "";
+      setStatus("Zone JSON effacée.");
+    });
 
     fileInput.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
