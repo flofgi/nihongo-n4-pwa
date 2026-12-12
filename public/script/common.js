@@ -193,20 +193,10 @@ function recordReview(itemId, quality, mode = 'standard') {
 
 function getDueItems() {
   const now = Date.now();
-  return state.items
-    .filter(item => {
-      const p = state.progress[item.id];
-      return p && p.nextReview <= now;
-    })
-    .sort((a, b) => {
-      const pa = getProgress(a.id);
-      const pb = getProgress(b.id);
-      const overdueA = (now - pa.nextReview) / 60000;
-      const overdueB = (now - pb.nextReview) / 60000;
-      const scoreA = overdueA + (pa.failCount * 15) - (pa.reps * 5);
-      const scoreB = overdueB + (pb.failCount * 15) - (pb.reps * 5);
-      return scoreB - scoreA;
-    });
+  return state.items.filter(item => {
+    const p = state.progress[item.id];
+    return p && typeof p.nextReview === 'number' && p.nextReview <= now;
+  });
 }
 
 function getNewItems() {

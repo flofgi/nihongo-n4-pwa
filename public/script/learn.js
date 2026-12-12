@@ -1,10 +1,37 @@
 let learnBatch = [];
 let learnIndex = 0;
 
+function markDiscoveredForReview(itemId) {
+  const now = Date.now();
+  const existing = state.progress[itemId];
+  const p = {
+    reps: existing ? existing.reps : 0,
+    interval: existing ? existing.interval : 0,
+    ease: existing ? existing.ease : 2.5,
+    successCount: existing ? existing.successCount : 0,
+    failCount: existing ? existing.failCount : 0,
+    lastReviewed: now,
+    nextReview: now - 1000, // Disponible immédiatement dans Révisions
+    mastery: existing ? existing.mastery : 10,
+    streak: existing ? existing.streak : 0
+  };
+
+  state.progress[itemId] = p;
+
+  enqueueSync({
+    kind: 'REVIEW',
+    review: {
+      reviewId: `${state.deviceId}_disc_${itemId}_${now}_${Math.random().toString(36).slice(2, 6)}`,
+      itemId,
+      quality: 1,
+      mode: 'discovery'
+    },
+    progress: p
+  });
+}
+
 function completeLearnItem(id) {
-  if (!state.progress[id]) {
-    recordReview(id, 1, 'discovery');
-  }
+  markDiscoveredForReview(id);
   if (learnIndex < learnBatch.length - 1) {
     learnIndex++;
     renderLearn();
